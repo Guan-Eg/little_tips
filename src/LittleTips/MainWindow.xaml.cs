@@ -150,8 +150,10 @@ public sealed partial class MainWindow : Window
 
         UpdateBackground(imagePath, hasImage);
 
+        // 整体不透明度只作用于背景组（底色 / 背景图 / 遮罩），内容层保持不透明，保证文字始终清晰可读
+        // 整体不透明度只作用于背景组（底色 / 背景图 / 遮罩），内容层保持不透明，保证文字始终清晰可读
         MaskLayer.Opacity = AppearanceSettings.DefaultMaskOpacity;
-        SceneLayer.Opacity = appearance.ContentOpacity;
+        BackgroundLayer.Opacity = appearance.ContentOpacity;
 
         var alwaysOnTop = _settings.Current.Window.AlwaysOnTop;
         if (_appliedAlwaysOnTop != alwaysOnTop)
@@ -161,7 +163,14 @@ public sealed partial class MainWindow : Window
         }
 
         PinButton.IsChecked = alwaysOnTop;
+        UpdateWindowBorder();
         UpdateTitleBarColors();
+    }
+
+    private void UpdateWindowBorder()
+    {
+        var maximized = _appWindow.Presenter is OverlappedPresenter { State: OverlappedPresenterState.Maximized };
+        WindowBorder.Visibility = maximized ? Visibility.Collapsed : Visibility.Visible;
     }
 
     private void UpdateBackground(string? path, bool hasImage)
@@ -221,6 +230,7 @@ public sealed partial class MainWindow : Window
 
     private void OnAppWindowChanged(AppWindow sender, AppWindowChangedEventArgs args)
     {
+        UpdateWindowBorder();
         if (args.DidSizeChange && _appWindowService.EnsureMinimumSize(_settings.Current.Window)) return;
         if (!args.DidPositionChange && !args.DidSizeChange) return;
 

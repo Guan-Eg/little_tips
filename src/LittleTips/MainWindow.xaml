@@ -6,11 +6,13 @@
 
     <Grid x:Name="RootGrid">
 
-        <!-- 场景层：底色 / 背景图 / 遮罩 / 内容，整体按「整体不透明度」淡出，配合透明窗口底实现整窗透视 -->
+        <!-- 场景层：背景组（底色 / 背景图 / 遮罩，按「整体不透明度」淡出）+ 内容层（保持不透明、文字清晰） -->
         <Grid x:Name="SceneLayer">
-            <Rectangle x:Name="BaseColorLayer" Fill="{ThemeResource AppWindowBackgroundBrush}" />
-            <Image x:Name="BackgroundImage" Stretch="UniformToFill" Visibility="Collapsed" />
-            <Rectangle x:Name="MaskLayer" Fill="{ThemeResource AppMaskBrush}" Visibility="Collapsed" />
+            <Grid x:Name="BackgroundLayer">
+                <Rectangle x:Name="BaseColorLayer" Fill="{ThemeResource AppWindowBackgroundBrush}" />
+                <Image x:Name="BackgroundImage" Stretch="UniformToFill" Visibility="Collapsed" />
+                <Rectangle x:Name="MaskLayer" Fill="{ThemeResource AppMaskBrush}" Visibility="Collapsed" />
+            </Grid>
 
             <Grid x:Name="ContentLayer">
                 <Grid.RowDefinitions>
@@ -108,7 +110,15 @@
             </Grid>
         </Grid>
 
-        <!-- 操作反馈小弹窗（Toast）：浮于内容之上，不挤压列表布局，也不随整窗不透明度变淡 -->
+        <!-- 细描边：让半透明窗口边界更清晰 -->
+        <Border
+            x:Name="WindowBorder"
+            IsHitTestVisible="False"
+            CornerRadius="8"
+            BorderThickness="1"
+            BorderBrush="{ThemeResource AppWindowBorderBrush}" />
+
+        <!-- 操作反馈小弹窗（Toast）：浮于内容之上，不挤压列表布局，也不随整体不透明度变淡 -->
         <Border
             x:Name="ToastCard"
             HorizontalAlignment="Center"

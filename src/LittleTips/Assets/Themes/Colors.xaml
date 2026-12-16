@@ -18,6 +18,7 @@
             <Color x:Key="AppSuccessColor">#0F7B0F</Color>
             <Color x:Key="AppWarningColor">#9D5D00</Color>
             <Color x:Key="AppErrorColor">#C42B1C</Color>
+            <Color x:Key="AppWindowBorderColor">#24000000</Color>
         </ResourceDictionary>
 
         <ResourceDictionary x:Key="Light">
@@ -34,6 +35,7 @@
             <Color x:Key="AppSuccessColor">#0F7B0F</Color>
             <Color x:Key="AppWarningColor">#9D5D00</Color>
             <Color x:Key="AppErrorColor">#C42B1C</Color>
+            <Color x:Key="AppWindowBorderColor">#24000000</Color>
         </ResourceDictionary>
 
         <ResourceDictionary x:Key="Dark">
@@ -50,6 +52,7 @@
             <Color x:Key="AppSuccessColor">#6CCB5F</Color>
             <Color x:Key="AppWarningColor">#FCE100</Color>
             <Color x:Key="AppErrorColor">#FF99A4</Color>
+            <Color x:Key="AppWindowBorderColor">#30FFFFFF</Color>
         </ResourceDictionary>
 
     </ResourceDictionary.ThemeDictionaries>

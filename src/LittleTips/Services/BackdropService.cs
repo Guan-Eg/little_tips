@@ -2,6 +2,7 @@ using LittleTips.Models;
 using Microsoft.UI.Composition.SystemBackdrops;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Media;
+using WinRT.Interop;
 
 namespace LittleTips.Services;
 
@@ -26,7 +27,7 @@ public sealed class BackdropService
             {
                 // 先断开 Mica/亚克力控制器，再直接设置透明 Composition 画刷，避免系统底盖住透明层
                 window.SystemBackdrop = null;
-                _transparent = new TransparentBackdrop(window);
+                _transparent = new TransparentBackdrop(window, WindowNative.GetWindowHandle(window));
                 _transparent.Attach();
             }
 
