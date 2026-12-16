@@ -48,10 +48,12 @@
 先决条件：
 
 - .NET 8 SDK
-- Visual Studio 2022 或 Build Tools，并安装「Windows 应用程序开发」工作负载（WinUI 3 的 PRI 打包任务 `Microsoft.Build.AppxPackage.dll` 由 VS 提供，仅装 .NET SDK 无法完成打包发布）
+- Visual Studio 2022 或 Build Tools，并安装「Windows 应用程序开发」工作负载（WinUI 3 的 PRI/MSIX 打包任务 `Microsoft.Build.AppxPackage.dll`、`Microsoft.Build.Packaging.Pri.Tasks.dll` 由该工作负载提供，仅装 .NET SDK 无法生成 `resources.pri`）
+
+说明：`dotnet build` 只在自身 SDK 目录下找打包任务，所以命令行打包时需要显式传入 `-p:AppxMSBuildToolsPath="<VS 安装路径>\MSBuild\Microsoft\VisualStudio\v17.0\AppxPackage/"`；`build/publish.ps1` 会用 `vswhere` 自动探测并传入，找不到时给出警告。
 
 ```powershell
-# 编译主程序（C# 与 XAML）
+# 编译主程序（C# 与 XAML，不含 PRI 生成）
 dotnet build src/LittleTips/LittleTips.csproj -c Debug -p:Platform=x64
 
 # 运行服务层单测
