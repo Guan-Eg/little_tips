@@ -18,7 +18,6 @@ public sealed partial class SettingsViewModel : ObservableObject
     private PagingMode _notifiedPagingMode;
     private int _notifiedPageSize;
     private double _notifiedContentOpacity;
-    private double _notifiedMaskOpacity;
     private bool _notifiedAlwaysOnTop;
     private bool _notifiedCloseToTray;
     private string? _notifiedBackgroundPath;
@@ -119,19 +118,6 @@ public sealed partial class SettingsViewModel : ObservableObject
             if (Math.Abs(normalized - _settings.Current.Appearance.ContentOpacity) < 0.001) return;
 
             _settings.Current.Appearance.ContentOpacity = normalized;
-            _settings.RequestSave();
-        }
-    }
-
-    public double MaskOpacity
-    {
-        get => _settings.Current.Appearance.MaskOpacity;
-        set
-        {
-            var normalized = Math.Round(Math.Clamp(value, 0.0, 0.9), 2);
-            if (Math.Abs(normalized - _settings.Current.Appearance.MaskOpacity) < 0.001) return;
-
-            _settings.Current.Appearance.MaskOpacity = normalized;
             _settings.RequestSave();
         }
     }
@@ -246,7 +232,6 @@ public sealed partial class SettingsViewModel : ObservableObject
         _notifiedPagingMode = settings.Behavior.PagingMode;
         _notifiedPageSize = settings.Behavior.PageSize;
         _notifiedContentOpacity = settings.Appearance.ContentOpacity;
-        _notifiedMaskOpacity = settings.Appearance.MaskOpacity;
         _notifiedAlwaysOnTop = settings.Window.AlwaysOnTop;
         _notifiedCloseToTray = settings.Behavior.CloseToTray;
         _notifiedBackgroundPath = settings.Appearance.BackgroundImagePath;
@@ -285,12 +270,6 @@ public sealed partial class SettingsViewModel : ObservableObject
         {
             _notifiedContentOpacity = settings.Appearance.ContentOpacity;
             OnPropertyChanged(nameof(ContentOpacity));
-        }
-
-        if (Math.Abs(settings.Appearance.MaskOpacity - _notifiedMaskOpacity) >= 0.001)
-        {
-            _notifiedMaskOpacity = settings.Appearance.MaskOpacity;
-            OnPropertyChanged(nameof(MaskOpacity));
         }
 
         if (settings.Window.AlwaysOnTop != _notifiedAlwaysOnTop)

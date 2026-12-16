@@ -36,13 +36,6 @@
                 StepFrequency="0.05"
                 Value="{x:Bind ViewModel.ContentOpacity, Mode=TwoWay}" />
 
-            <Slider
-                Header="背景遮罩强度"
-                Minimum="0"
-                Maximum="0.9"
-                StepFrequency="0.05"
-                Value="{x:Bind ViewModel.MaskOpacity, Mode=TwoWay}" />
-
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <Button Content="选择背景图" Click="OnChooseBackgroundClick" />
                 <Button

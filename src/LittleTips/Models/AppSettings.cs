@@ -46,8 +46,11 @@ public sealed class AppearanceSettings
     /// <summary>整体不透明度 0.3 ~ 1.0。</summary>
     public double ContentOpacity { get; set; } = 1.0;
 
-    /// <summary>背景遮罩强度 0 ~ 0.9。</summary>
-    public double MaskOpacity { get; set; } = 0.55;
+    /// <summary>有背景图时叠加的半透明遮罩强度（固定 0.55，保证文字可读，不再作为设置项）。</summary>
+    public const double DefaultMaskOpacity = 0.55;
+
+    /// <summary>背景遮罩强度 0 ~ 0.9，保留字段兼容旧配置。</summary>
+    public double MaskOpacity { get; set; } = DefaultMaskOpacity;
 
     public FontScale FontScale { get; set; } = FontScale.Medium;
 

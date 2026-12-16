@@ -150,7 +150,7 @@ public sealed partial class MainWindow : Window
 
         UpdateBackground(imagePath, hasImage);
 
-        MaskLayer.Opacity = appearance.MaskOpacity;
+        MaskLayer.Opacity = AppearanceSettings.DefaultMaskOpacity;
         SceneLayer.Opacity = appearance.ContentOpacity;
 
         var alwaysOnTop = _settings.Current.Window.AlwaysOnTop;
