@@ -4,8 +4,9 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     Title="快捷提示">
 
-    <Grid x:Name="RootGrid" Background="{ThemeResource AppWindowBackgroundBrush}">
+    <Grid x:Name="RootGrid">
 
+        <Rectangle x:Name="BaseColorLayer" Fill="{ThemeResource AppWindowBackgroundBrush}" />
         <Image x:Name="BackgroundImage" Stretch="UniformToFill" Visibility="Collapsed" />
         <Rectangle x:Name="MaskLayer" Fill="{ThemeResource AppMaskBrush}" Visibility="Collapsed" />
 

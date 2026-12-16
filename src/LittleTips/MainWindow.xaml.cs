@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using LittleTips.Controls;
+using LittleTips.Interop;
 using LittleTips.Models;
 using LittleTips.Services;
 using LittleTips.ViewModels;
@@ -25,12 +26,14 @@ public sealed partial class MainWindow : Window
     private readonly AppWindowService _appWindowService;
     private readonly ScenarioBar _scenarioBar;
     private readonly TipListView _tipListView;
+    private readonly IntPtr _hwnd;
 
     private SettingsWindow? _settingsWindow;
     private string? _loadedBackgroundPath;
     private ThemeMode? _appliedTheme;
     private BackdropKind? _appliedBackdrop;
     private bool _appliedHasImage;
+    private bool _appliedTransparent;
     private bool? _appliedAlwaysOnTop;
 
     public MainWindow(
@@ -50,6 +53,7 @@ public sealed partial class MainWindow : Window
 
         var hwnd = WindowNative.GetWindowHandle(this);
         var windowId = Win32Interop.GetWindowIdFromWindow(hwnd);
+        _hwnd = hwnd;
         _appWindow = AppWindow.GetFromWindowId(windowId);
         _appWindowService = new AppWindowService(_appWindow, windowId, hwnd);
 
@@ -96,13 +100,25 @@ public sealed partial class MainWindow : Window
         var imagePath = appearance.BackgroundImagePath;
         var hasImage = !string.IsNullOrEmpty(imagePath) && File.Exists(imagePath);
 
-        if (_appliedBackdrop != appearance.Backdrop || _appliedHasImage != hasImage)
-        {
-            var note = _backdropService.Apply(this, appearance.Backdrop, hasImage);
-            if (note is not null) _logger.Warn("Appearance", note);
+        // 不透明度小于 1 且没有背景图时，把客户区交给 DWM 玻璃，让底层窗口透出来
+        var transparent = !hasImage && appearance.ContentOpacity < 1.0;
+        var backdropKind = transparent ? BackdropKind.Solid : appearance.Backdrop;
 
-            _appliedBackdrop = appearance.Backdrop;
+        if (_appliedBackdrop != backdropKind || _appliedHasImage != hasImage || _appliedTransparent != transparent)
+        {
+            var result = _backdropService.Apply(this, backdropKind, hasImage);
+            if (result.Note is not null) _logger.Warn("Appearance", result.Note);
+
+            _appliedBackdrop = backdropKind;
             _appliedHasImage = hasImage;
+            _appliedTransparent = transparent;
+
+            if (transparent) NativeMethods.EnableTransparentClientArea(_hwnd);
+
+            // 用上材质时不再画纯色底，否则材质会被盖住
+            BaseColorLayer.Visibility = transparent || result.MaterialApplied
+                ? Visibility.Collapsed
+                : Visibility.Visible;
         }
 
         UpdateBackground(imagePath, hasImage);

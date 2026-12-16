@@ -28,7 +28,6 @@ public sealed class AppWindowService
         if (_appWindow.Presenter is not OverlappedPresenter presenter) return;
 
         presenter.IsResizable = true;
-        presenter.SetBorderAndTitleBar(true, false);
         presenter.IsAlwaysOnTop = settings.AlwaysOnTop;
     }
 
