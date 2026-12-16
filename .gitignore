@@ -8,3 +8,5 @@ AppPackages/
 *.binlog
 TestResults/
 *.log
+
+.workbuddy/

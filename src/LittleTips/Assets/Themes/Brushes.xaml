@@ -13,6 +13,11 @@
             <SolidColorBrush x:Key="AppAccentBrush" Color="{ThemeResource AppAccentColor}" />
             <SolidColorBrush x:Key="AppHoverBrush" Color="{ThemeResource AppHoverColor}" />
             <SolidColorBrush x:Key="AppPressedBrush" Color="{ThemeResource AppPressedColor}" />
+            <SolidColorBrush x:Key="AppToastBackgroundBrush" Color="{ThemeResource AppToastBackgroundColor}" />
+            <SolidColorBrush x:Key="AppToastBorderBrush" Color="{ThemeResource AppToastBorderColor}" />
+            <SolidColorBrush x:Key="AppSuccessBrush" Color="{ThemeResource AppSuccessColor}" />
+            <SolidColorBrush x:Key="AppWarningBrush" Color="{ThemeResource AppWarningColor}" />
+            <SolidColorBrush x:Key="AppErrorBrush" Color="{ThemeResource AppErrorColor}" />
         </ResourceDictionary>
 
         <ResourceDictionary x:Key="Light">
@@ -24,6 +29,11 @@
             <SolidColorBrush x:Key="AppAccentBrush" Color="{ThemeResource AppAccentColor}" />
             <SolidColorBrush x:Key="AppHoverBrush" Color="{ThemeResource AppHoverColor}" />
             <SolidColorBrush x:Key="AppPressedBrush" Color="{ThemeResource AppPressedColor}" />
+            <SolidColorBrush x:Key="AppToastBackgroundBrush" Color="{ThemeResource AppToastBackgroundColor}" />
+            <SolidColorBrush x:Key="AppToastBorderBrush" Color="{ThemeResource AppToastBorderColor}" />
+            <SolidColorBrush x:Key="AppSuccessBrush" Color="{ThemeResource AppSuccessColor}" />
+            <SolidColorBrush x:Key="AppWarningBrush" Color="{ThemeResource AppWarningColor}" />
+            <SolidColorBrush x:Key="AppErrorBrush" Color="{ThemeResource AppErrorColor}" />
         </ResourceDictionary>
 
         <ResourceDictionary x:Key="Dark">
@@ -35,6 +45,11 @@
             <SolidColorBrush x:Key="AppAccentBrush" Color="{ThemeResource AppAccentColor}" />
             <SolidColorBrush x:Key="AppHoverBrush" Color="{ThemeResource AppHoverColor}" />
             <SolidColorBrush x:Key="AppPressedBrush" Color="{ThemeResource AppPressedColor}" />
+            <SolidColorBrush x:Key="AppToastBackgroundBrush" Color="{ThemeResource AppToastBackgroundColor}" />
+            <SolidColorBrush x:Key="AppToastBorderBrush" Color="{ThemeResource AppToastBorderColor}" />
+            <SolidColorBrush x:Key="AppSuccessBrush" Color="{ThemeResource AppSuccessColor}" />
+            <SolidColorBrush x:Key="AppWarningBrush" Color="{ThemeResource AppWarningColor}" />
+            <SolidColorBrush x:Key="AppErrorBrush" Color="{ThemeResource AppErrorColor}" />
         </ResourceDictionary>
 
     </ResourceDictionary.ThemeDictionaries>

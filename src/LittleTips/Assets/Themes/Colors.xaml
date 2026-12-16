@@ -13,6 +13,11 @@
             <Color x:Key="AppAccentColor">#0F6CBD</Color>
             <Color x:Key="AppHoverColor">#0D000000</Color>
             <Color x:Key="AppPressedColor">#1A000000</Color>
+            <Color x:Key="AppToastBackgroundColor">#FFFAFAFA</Color>
+            <Color x:Key="AppToastBorderColor">#22000000</Color>
+            <Color x:Key="AppSuccessColor">#0F7B0F</Color>
+            <Color x:Key="AppWarningColor">#9D5D00</Color>
+            <Color x:Key="AppErrorColor">#C42B1C</Color>
         </ResourceDictionary>
 
         <ResourceDictionary x:Key="Light">
@@ -24,6 +29,11 @@
             <Color x:Key="AppAccentColor">#0F6CBD</Color>
             <Color x:Key="AppHoverColor">#0D000000</Color>
             <Color x:Key="AppPressedColor">#1A000000</Color>
+            <Color x:Key="AppToastBackgroundColor">#FFFAFAFA</Color>
+            <Color x:Key="AppToastBorderColor">#22000000</Color>
+            <Color x:Key="AppSuccessColor">#0F7B0F</Color>
+            <Color x:Key="AppWarningColor">#9D5D00</Color>
+            <Color x:Key="AppErrorColor">#C42B1C</Color>
         </ResourceDictionary>
 
         <ResourceDictionary x:Key="Dark">
@@ -35,6 +45,11 @@
             <Color x:Key="AppAccentColor">#4CC2FF</Color>
             <Color x:Key="AppHoverColor">#0DFFFFFF</Color>
             <Color x:Key="AppPressedColor">#1AFFFFFF</Color>
+            <Color x:Key="AppToastBackgroundColor">#FF2C2C2C</Color>
+            <Color x:Key="AppToastBorderColor">#26FFFFFF</Color>
+            <Color x:Key="AppSuccessColor">#6CCB5F</Color>
+            <Color x:Key="AppWarningColor">#FCE100</Color>
+            <Color x:Key="AppErrorColor">#FF99A4</Color>
         </ResourceDictionary>
 
     </ResourceDictionary.ThemeDictionaries>

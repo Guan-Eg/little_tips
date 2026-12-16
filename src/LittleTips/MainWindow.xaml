@@ -6,112 +6,172 @@
 
     <Grid x:Name="RootGrid">
 
-        <Rectangle x:Name="BaseColorLayer" Fill="{ThemeResource AppWindowBackgroundBrush}" />
-        <Image x:Name="BackgroundImage" Stretch="UniformToFill" Visibility="Collapsed" />
-        <Rectangle x:Name="MaskLayer" Fill="{ThemeResource AppMaskBrush}" Visibility="Collapsed" />
+        <!-- 场景层：底色 / 背景图 / 遮罩 / 内容，整体按「整体不透明度」淡出，配合透明窗口底实现整窗透视 -->
+        <Grid x:Name="SceneLayer">
+            <Rectangle x:Name="BaseColorLayer" Fill="{ThemeResource AppWindowBackgroundBrush}" />
+            <Image x:Name="BackgroundImage" Stretch="UniformToFill" Visibility="Collapsed" />
+            <Rectangle x:Name="MaskLayer" Fill="{ThemeResource AppMaskBrush}" Visibility="Collapsed" />
 
-        <Grid x:Name="ContentLayer">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="48" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="*" />
-                <RowDefinition Height="Auto" />
-            </Grid.RowDefinitions>
+            <Grid x:Name="ContentLayer">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="48" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
 
-            <!-- 自定义标题栏：左侧为拖拽区，右侧为置顶与设置 -->
-            <Grid x:Name="AppTitleBar" Grid.Row="0">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="138" />
-                </Grid.ColumnDefinitions>
+                <!-- 自定义标题栏：左侧为拖拽区，右侧为置顶与设置 -->
+                <Grid x:Name="AppTitleBar" Grid.Row="0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="138" />
+                    </Grid.ColumnDefinitions>
 
-                <Grid x:Name="TitleBarDragArea" Grid.Column="0">
+                    <Grid x:Name="TitleBarDragArea" Grid.Column="0">
+                        <StackPanel
+                            Margin="16,0,0,0"
+                            VerticalAlignment="Center"
+                            Orientation="Horizontal"
+                            Spacing="8">
+                            <FontIcon
+                                Glyph="&#xE8C8;"
+                                FontSize="16"
+                                Foreground="{ThemeResource AppAccentBrush}" />
+                            <TextBlock
+                                Text="快捷提示"
+                                FontFamily="{StaticResource AppUiFontFamily}"
+                                FontSize="{StaticResource AppTitleFontSize}"
+                                FontWeight="SemiBold"
+                                Foreground="{ThemeResource AppTextPrimaryBrush}" />
+                        </StackPanel>
+                    </Grid>
+
                     <StackPanel
-                        Margin="16,0,0,0"
+                        Grid.Column="1"
                         VerticalAlignment="Center"
                         Orientation="Horizontal"
-                        Spacing="8">
-                        <FontIcon
-                            Glyph="&#xE8C8;"
-                            FontSize="16"
-                            Foreground="{ThemeResource AppAccentBrush}" />
-                        <TextBlock
-                            Text="快捷提示"
-                            FontFamily="{StaticResource AppUiFontFamily}"
-                            FontSize="{StaticResource AppTitleFontSize}"
-                            FontWeight="SemiBold"
-                            Foreground="{ThemeResource AppTextPrimaryBrush}" />
+                        Spacing="4">
+                        <ToggleButton
+                            x:Name="PinButton"
+                            Style="{StaticResource TitleBarPinButtonStyle}"
+                            Click="OnPinClick"
+                            ToolTipService.ToolTip="始终置顶"
+                            AutomationProperties.Name="始终置顶">
+                            <FontIcon Glyph="&#xE718;" FontSize="14" />
+                        </ToggleButton>
+                        <Button
+                            x:Name="SettingsButton"
+                            Style="{StaticResource TitleBarIconButtonStyle}"
+                            Click="OnSettingsClick"
+                            ToolTipService.ToolTip="设置"
+                            AutomationProperties.Name="设置">
+                            <FontIcon Glyph="&#xE713;" FontSize="14" />
+                        </Button>
                     </StackPanel>
                 </Grid>
 
-                <StackPanel
-                    Grid.Column="1"
-                    VerticalAlignment="Center"
-                    Orientation="Horizontal"
-                    Spacing="4">
-                    <ToggleButton
-                        x:Name="PinButton"
-                        Style="{StaticResource TitleBarPinButtonStyle}"
-                        Click="OnPinClick"
-                        ToolTipService.ToolTip="始终置顶"
-                        AutomationProperties.Name="始终置顶">
-                        <FontIcon Glyph="&#xE718;" FontSize="14" />
-                    </ToggleButton>
-                    <Button
-                        x:Name="SettingsButton"
-                        Style="{StaticResource TitleBarIconButtonStyle}"
-                        Click="OnSettingsClick"
-                        ToolTipService.ToolTip="设置"
-                        AutomationProperties.Name="设置">
-                        <FontIcon Glyph="&#xE713;" FontSize="14" />
-                    </Button>
-                </StackPanel>
-            </Grid>
+                <Grid x:Name="ScenarioBarHost" Grid.Row="1" />
 
-            <Grid x:Name="ScenarioBarHost" Grid.Row="1" />
+                <Grid x:Name="TipListHost" Grid.Row="2" />
 
-            <InfoBar
-                x:Name="StatusInfoBar"
-                Grid.Row="2"
-                IsClosable="False"
-                IsOpen="{x:Bind ViewModel.IsInfoVisible, Mode=OneWay}"
-                Message="{x:Bind ViewModel.InfoMessage, Mode=OneWay}" />
+                <Grid Grid.Row="3" Height="{StaticResource AppStatusBarHeight}" Padding="20,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
 
-            <Grid x:Name="TipListHost" Grid.Row="3" />
+                    <TextBlock
+                        VerticalAlignment="Center"
+                        Text="{x:Bind ViewModel.StatusText, Mode=OneWay}"
+                        FontFamily="{StaticResource AppUiFontFamily}"
+                        FontSize="{StaticResource AppStatusFontSize}"
+                        Foreground="{ThemeResource AppTextSecondaryBrush}" />
 
-            <Grid Grid.Row="4" Height="{StaticResource AppStatusBarHeight}" Padding="20,0">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-
-                <TextBlock
-                    VerticalAlignment="Center"
-                    Text="{x:Bind ViewModel.StatusText, Mode=OneWay}"
-                    FontFamily="{StaticResource AppUiFontFamily}"
-                    FontSize="{StaticResource AppStatusFontSize}"
-                    Foreground="{ThemeResource AppTextSecondaryBrush}" />
-
-                <StackPanel
-                    x:Name="PagingPanel"
-                    Grid.Column="1"
-                    VerticalAlignment="Center"
-                    Orientation="Horizontal"
-                    Spacing="8"
-                    Visibility="Collapsed">
-                    <Button
-                        Content="上一页"
-                        Command="{x:Bind ViewModel.PreviousPageCommand}"
-                        IsEnabled="{x:Bind ViewModel.CanGoPrevious, Mode=OneWay}" />
-                    <Button
-                        Content="下一页"
-                        Command="{x:Bind ViewModel.NextPageCommand}"
-                        IsEnabled="{x:Bind ViewModel.CanGoNext, Mode=OneWay}" />
-                </StackPanel>
+                    <StackPanel
+                        x:Name="PagingPanel"
+                        Grid.Column="1"
+                        VerticalAlignment="Center"
+                        Orientation="Horizontal"
+                        Spacing="8"
+                        Visibility="Collapsed">
+                        <Button
+                            Content="上一页"
+                            Command="{x:Bind ViewModel.PreviousPageCommand}"
+                            IsEnabled="{x:Bind ViewModel.CanGoPrevious, Mode=OneWay}" />
+                        <Button
+                            Content="下一页"
+                            Command="{x:Bind ViewModel.NextPageCommand}"
+                            IsEnabled="{x:Bind ViewModel.CanGoNext, Mode=OneWay}" />
+                    </StackPanel>
+                </Grid>
             </Grid>
         </Grid>
+
+        <!-- 操作反馈小弹窗（Toast）：浮于内容之上，不挤压列表布局，也不随整窗不透明度变淡 -->
+        <Border
+            x:Name="ToastCard"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Bottom"
+            Margin="16,0,16,48"
+            Padding="14,9"
+            MaxWidth="360"
+            CornerRadius="8"
+            Background="{ThemeResource AppToastBackgroundBrush}"
+            BorderBrush="{ThemeResource AppToastBorderBrush}"
+            BorderThickness="1"
+            IsHitTestVisible="False"
+            Opacity="0"
+            Visibility="Collapsed">
+            <Border.RenderTransform>
+                <TranslateTransform x:Name="ToastTranslate" Y="8" />
+            </Border.RenderTransform>
+
+            <Grid ColumnSpacing="8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <Grid VerticalAlignment="Center">
+                    <FontIcon
+                        x:Name="ToastSuccessIcon"
+                        Glyph="&#xE930;"
+                        FontSize="16"
+                        Foreground="{ThemeResource AppSuccessBrush}"
+                        Visibility="Collapsed" />
+                    <FontIcon
+                        x:Name="ToastWarningIcon"
+                        Glyph="&#xE7BA;"
+                        FontSize="16"
+                        Foreground="{ThemeResource AppWarningBrush}"
+                        Visibility="Collapsed" />
+                    <FontIcon
+                        x:Name="ToastErrorIcon"
+                        Glyph="&#xEA39;"
+                        FontSize="16"
+                        Foreground="{ThemeResource AppErrorBrush}"
+                        Visibility="Collapsed" />
+                    <FontIcon
+                        x:Name="ToastInfoIcon"
+                        Glyph="&#xE946;"
+                        FontSize="16"
+                        Foreground="{ThemeResource AppAccentBrush}"
+                        Visibility="Collapsed" />
+                </Grid>
+
+                <TextBlock
+                    x:Name="ToastText"
+                    Grid.Column="1"
+                    VerticalAlignment="Center"
+                    FontFamily="{StaticResource AppUiFontFamily}"
+                    FontSize="{StaticResource AppRowFontSize}"
+                    Foreground="{ThemeResource AppTextPrimaryBrush}"
+                    MaxLines="2"
+                    TextTrimming="CharacterEllipsis"
+                    TextWrapping="Wrap" />
+            </Grid>
+        </Border>
     </Grid>
 
 </Window>

@@ -1,6 +1,5 @@
 using System.ComponentModel;
 using LittleTips.Controls;
-using LittleTips.Interop;
 using LittleTips.Models;
 using LittleTips.Services;
 using LittleTips.ViewModels;
@@ -11,6 +10,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Media.Imaging;
+using Microsoft.UI.Xaml.Media.Animation;
 using Windows.Storage;
 using WinRT.Interop;
 
@@ -27,7 +27,6 @@ public sealed partial class MainWindow : Window
     private readonly ScenarioBar _scenarioBar;
     private readonly TipListView _tipListView;
     private readonly TrayService _tray;
-    private readonly IntPtr _hwnd;
 
     private SettingsWindow? _settingsWindow;
     private string? _loadedBackgroundPath;
@@ -36,6 +35,8 @@ public sealed partial class MainWindow : Window
     private bool _appliedHasImage;
     private bool _appliedTransparent;
     private bool? _appliedAlwaysOnTop;
+    private Storyboard? _toastStoryboard;
+    private int _toastVersion;
 
     public MainWindow(
         PathService paths,
@@ -54,7 +55,6 @@ public sealed partial class MainWindow : Window
 
         var hwnd = WindowNative.GetWindowHandle(this);
         var windowId = Win32Interop.GetWindowIdFromWindow(hwnd);
-        _hwnd = hwnd;
         _appWindow = AppWindow.GetFromWindowId(windowId);
         _appWindowService = new AppWindowService(_appWindow, windowId, hwnd);
 
@@ -132,31 +132,26 @@ public sealed partial class MainWindow : Window
         var imagePath = appearance.BackgroundImagePath;
         var hasImage = !string.IsNullOrEmpty(imagePath) && File.Exists(imagePath);
 
-        // 不透明度小于 1 且没有背景图时，把客户区交给 DWM 玻璃，让底层窗口透出来
-        var transparent = !hasImage && appearance.ContentOpacity < 1.0;
-        var backdropKind = transparent ? BackdropKind.Solid : appearance.Backdrop;
+        // 不透明度小于 1 时换成透明窗口底，并把底色与内容作为一个整体按比例淡出，实现整窗透视
+        var transparent = appearance.ContentOpacity < 1.0;
 
-        if (_appliedBackdrop != backdropKind || _appliedHasImage != hasImage || _appliedTransparent != transparent)
+        if (_appliedBackdrop != appearance.Backdrop || _appliedHasImage != hasImage || _appliedTransparent != transparent)
         {
-            var result = _backdropService.Apply(this, backdropKind, hasImage);
+            var result = _backdropService.Apply(this, appearance.Backdrop, hasImage, transparent);
             if (result.Note is not null) _logger.Warn("Appearance", result.Note);
 
-            _appliedBackdrop = backdropKind;
+            _appliedBackdrop = appearance.Backdrop;
             _appliedHasImage = hasImage;
             _appliedTransparent = transparent;
 
-            if (transparent) NativeMethods.EnableTransparentClientArea(_hwnd);
-
-            // 用上材质时不再画纯色底，否则材质会被盖住
-            BaseColorLayer.Visibility = transparent || result.MaterialApplied
-                ? Visibility.Collapsed
-                : Visibility.Visible;
+            // 用上材质时不再画纯色底，否则材质会被盖住；透明模式保留底色，让它随整窗一起淡出
+            BaseColorLayer.Visibility = result.MaterialApplied ? Visibility.Collapsed : Visibility.Visible;
         }
 
         UpdateBackground(imagePath, hasImage);
 
         MaskLayer.Opacity = appearance.MaskOpacity;
-        ContentLayer.Opacity = appearance.ContentOpacity;
+        SceneLayer.Opacity = appearance.ContentOpacity;
 
         var alwaysOnTop = _settings.Current.Window.AlwaysOnTop;
         if (_appliedAlwaysOnTop != alwaysOnTop)
@@ -241,15 +236,81 @@ public sealed partial class MainWindow : Window
             return;
         }
 
-        if (e.PropertyName != nameof(MainViewModel.InfoKind)) return;
-
-        StatusInfoBar.Severity = ViewModel.InfoKind switch
+        // 通知文案/可见状态变化时驱动底部小弹窗；连续提示时重新播放进入动画
+        if (e.PropertyName == nameof(MainViewModel.InfoMessage))
         {
-            NoticeKind.Success => InfoBarSeverity.Success,
-            NoticeKind.Warning => InfoBarSeverity.Warning,
-            NoticeKind.Error => InfoBarSeverity.Error,
-            _ => InfoBarSeverity.Informational
+            if (ViewModel.IsInfoVisible) ShowToast(ViewModel.InfoKind, ViewModel.InfoMessage);
+            return;
+        }
+
+        if (e.PropertyName != nameof(MainViewModel.IsInfoVisible)) return;
+
+        if (ViewModel.IsInfoVisible) ShowToast(ViewModel.InfoKind, ViewModel.InfoMessage);
+        else HideToast();
+    }
+
+    private void ShowToast(NoticeKind kind, string message)
+    {
+        if (string.IsNullOrEmpty(message)) return;
+
+        ToastSuccessIcon.Visibility = kind == NoticeKind.Success ? Visibility.Visible : Visibility.Collapsed;
+        ToastWarningIcon.Visibility = kind == NoticeKind.Warning ? Visibility.Visible : Visibility.Collapsed;
+        ToastErrorIcon.Visibility = kind == NoticeKind.Error ? Visibility.Visible : Visibility.Collapsed;
+        ToastInfoIcon.Visibility = kind == NoticeKind.Informational ? Visibility.Visible : Visibility.Collapsed;
+        ToastText.Text = message;
+
+        var version = ++_toastVersion;
+        ToastCard.Visibility = Visibility.Visible;
+        PlayToastAnimation(version, show: true, toY: 0);
+    }
+
+    private void HideToast()
+    {
+        if (ToastCard.Visibility != Visibility.Visible) return;
+
+        var version = ++_toastVersion;
+        PlayToastAnimation(version, show: false, toY: 6);
+    }
+
+    private void PlayToastAnimation(int version, bool show, double toY)
+    {
+        _toastStoryboard?.Stop();
+
+        var duration = TimeSpan.FromMilliseconds(show ? 160 : 140);
+        var easing = new CubicEase { EasingMode = show ? EasingMode.EaseOut : EasingMode.EaseIn };
+
+        var fade = new DoubleAnimation
+        {
+            To = show ? 1 : 0,
+            Duration = duration,
+            EasingFunction = easing,
+            EnableDependentAnimation = true
         };
+        Storyboard.SetTarget(fade, ToastCard);
+        Storyboard.SetTargetProperty(fade, "Opacity");
+
+        var slide = new DoubleAnimation
+        {
+            To = toY,
+            Duration = duration,
+            EasingFunction = easing,
+            EnableDependentAnimation = true
+        };
+        Storyboard.SetTarget(slide, ToastTranslate);
+        Storyboard.SetTargetProperty(slide, "Y");
+
+        var storyboard = new Storyboard();
+        storyboard.Children.Add(fade);
+        storyboard.Children.Add(slide);
+        storyboard.Completed += (_, _) =>
+        {
+            if (version != _toastVersion) return;
+            if (show) ToastCard.Opacity = 1;
+            else if (!ViewModel.IsInfoVisible) ToastCard.Visibility = Visibility.Collapsed;
+        };
+
+        _toastStoryboard = storyboard;
+        storyboard.Begin();
     }
 
     private void OnPinClick(object sender, RoutedEventArgs e) =>
