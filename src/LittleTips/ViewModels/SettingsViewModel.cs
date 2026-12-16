@@ -20,6 +20,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     private double _notifiedContentOpacity;
     private double _notifiedMaskOpacity;
     private bool _notifiedAlwaysOnTop;
+    private bool _notifiedCloseToTray;
     private string? _notifiedBackgroundPath;
 
     public SettingsViewModel(PathService paths, ISettingsService settings, BackdropService backdrop, Logger logger)
@@ -147,6 +148,18 @@ public sealed partial class SettingsViewModel : ObservableObject
         }
     }
 
+    public bool CloseToTray
+    {
+        get => _settings.Current.Behavior.CloseToTray;
+        set
+        {
+            if (_settings.Current.Behavior.CloseToTray == value) return;
+
+            _settings.Current.Behavior.CloseToTray = value;
+            _settings.RequestSave();
+        }
+    }
+
     public bool IsBackdropEditable => _backdrop.IsMicaSupported || _backdrop.IsAcrylicSupported;
 
     public bool IsBackdropUnsupported => !IsBackdropEditable;
@@ -235,6 +248,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         _notifiedContentOpacity = settings.Appearance.ContentOpacity;
         _notifiedMaskOpacity = settings.Appearance.MaskOpacity;
         _notifiedAlwaysOnTop = settings.Window.AlwaysOnTop;
+        _notifiedCloseToTray = settings.Behavior.CloseToTray;
         _notifiedBackgroundPath = settings.Appearance.BackgroundImagePath;
     }
 
@@ -283,6 +297,12 @@ public sealed partial class SettingsViewModel : ObservableObject
         {
             _notifiedAlwaysOnTop = settings.Window.AlwaysOnTop;
             OnPropertyChanged(nameof(AlwaysOnTop));
+        }
+
+        if (settings.Behavior.CloseToTray != _notifiedCloseToTray)
+        {
+            _notifiedCloseToTray = settings.Behavior.CloseToTray;
+            OnPropertyChanged(nameof(CloseToTray));
         }
 
         if (!string.Equals(settings.Appearance.BackgroundImagePath, _notifiedBackgroundPath, StringComparison.Ordinal))

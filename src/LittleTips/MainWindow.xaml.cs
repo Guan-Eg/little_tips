@@ -26,6 +26,7 @@ public sealed partial class MainWindow : Window
     private readonly AppWindowService _appWindowService;
     private readonly ScenarioBar _scenarioBar;
     private readonly TipListView _tipListView;
+    private readonly TrayService _tray;
     private readonly IntPtr _hwnd;
 
     private SettingsWindow? _settingsWindow;
@@ -75,9 +76,12 @@ public sealed partial class MainWindow : Window
 
         ViewModel.PropertyChanged += OnViewModelPropertyChanged;
         _appWindow.Changed += OnAppWindowChanged;
+        _appWindow.Closing += OnAppWindowClosing;
         _settings.Changed += OnSettingsChanged;
         RootGrid.ActualThemeChanged += OnActualThemeChanged;
         Closed += OnClosed;
+
+        _tray = new TrayService(logger, ToggleWindow, OpenSettings, ExitApplication);
 
         ApplyAppearance();
     }
@@ -85,6 +89,34 @@ public sealed partial class MainWindow : Window
     public MainViewModel ViewModel { get; }
 
     public SettingsViewModel SettingsViewModel { get; }
+
+    /// <summary>托盘菜单「显示/隐藏」与双击：可见则隐藏，隐藏则显示并激活。</summary>
+    public void ToggleWindow()
+    {
+        if (_appWindow.IsVisible) HideWindow();
+        else ShowWindow();
+    }
+
+    public void ShowWindow()
+    {
+        _appWindow.Show();
+        Activate();
+
+        if (_settings.Current.Window.AlwaysOnTop) _appWindowService.SetAlwaysOnTop(true);
+    }
+
+    public void HideWindow() => _appWindow.Hide();
+
+    public void OpenSettings()
+    {
+        if (_settingsWindow is null)
+        {
+            _settingsWindow = new SettingsWindow(_settings, SettingsViewModel);
+            _settingsWindow.Closed += (_, _) => _settingsWindow = null;
+        }
+
+        _settingsWindow.Activate();
+    }
 
     private void ApplyAppearance()
     {
@@ -223,15 +255,23 @@ public sealed partial class MainWindow : Window
     private void OnPinClick(object sender, RoutedEventArgs e) =>
         SettingsViewModel.AlwaysOnTop = ((ToggleButton)sender).IsChecked == true;
 
-    private void OnSettingsClick(object sender, RoutedEventArgs e)
-    {
-        if (_settingsWindow is null)
-        {
-            _settingsWindow = new SettingsWindow(_settings, SettingsViewModel);
-            _settingsWindow.Closed += (_, _) => _settingsWindow = null;
-        }
+    private void OnSettingsClick(object sender, RoutedEventArgs e) => OpenSettings();
 
-        _settingsWindow.Activate();
+    private void OnAppWindowClosing(AppWindow sender, AppWindowClosingEventArgs args)
+    {
+        if (App.IsExiting || !_settings.Current.Behavior.CloseToTray) return;
+
+        args.Cancel = true;
+        HideWindow();
+        _tray.NotifyMinimizedToTray();
+    }
+
+    /// <summary>托盘菜单「退出」：放行窗口关闭，清理后结束进程。</summary>
+    private void ExitApplication()
+    {
+        _logger.Info("Tray", "托盘菜单请求退出");
+        App.IsExiting = true;
+        Close();
     }
 
     private async void OnCreateScenarioRequested(object? sender, EventArgs e)
@@ -309,9 +349,12 @@ public sealed partial class MainWindow : Window
     private void OnClosed(object sender, WindowEventArgs args)
     {
         _settingsWindow?.Close();
+        _tray.Dispose();
 
         _appWindowService.CapturePlacement(_settings.Current.Window);
         _settings.SaveNow();
         _logger.Info("App", "窗口关闭，已保存设置");
+
+        App.Terminate();
     }
 }

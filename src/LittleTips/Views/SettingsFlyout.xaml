@@ -67,6 +67,8 @@
 
             <ToggleSwitch Header="始终置顶" IsOn="{x:Bind ViewModel.AlwaysOnTop, Mode=TwoWay}" />
 
+            <ToggleSwitch Header="关闭窗口时最小化到托盘" IsOn="{x:Bind ViewModel.CloseToTray, Mode=TwoWay}" />
+
             <ComboBox
                 Header="分页模式"
                 HorizontalAlignment="Stretch"

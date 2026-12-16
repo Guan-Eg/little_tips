@@ -9,6 +9,12 @@ public partial class App : Application
 
     public App() => InitializeComponent();
 
+    /// <summary>正在退出：此时关闭窗口不再拦截为「隐藏到托盘」。</summary>
+    public static bool IsExiting { get; set; }
+
+    /// <summary>主窗口真正关闭后的兜底结束进程（避免托盘消息窗口让进程残留）。</summary>
+    public static void Terminate() => Environment.Exit(0);
+
     protected override void OnLaunched(LaunchActivatedEventArgs args)
     {
         var paths = new PathService();
