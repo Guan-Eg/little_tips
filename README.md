@@ -63,6 +63,9 @@ dotnet test tests/LittleTips.Tests/LittleTips.Tests.csproj -p:Platform=x64
 # 自包含 unpackaged 发布 + 打包 zip
 build/publish.ps1
 build/package.ps1
+
+# 更换图标后若任务栏 / 资源管理器仍显示旧图标（按 exe 路径缓存）
+build/refresh-icon-cache.ps1
 ```
 
 仓库内的 `NuGet.config` 固定使用 nuget.org 作为包源。
