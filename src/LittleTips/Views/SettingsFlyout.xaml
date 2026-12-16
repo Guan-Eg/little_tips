@@ -1,0 +1,105 @@
+<UserControl
+    x:Class="LittleTips.Views.SettingsFlyout"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <ScrollViewer
+        Width="400"
+        MaxHeight="560"
+        VerticalScrollBarVisibility="Auto">
+
+        <StackPanel Spacing="12">
+
+            <TextBlock Text="外观" Style="{StaticResource SettingsGroupTitleStyle}" />
+
+            <ComboBox
+                Header="主题模式"
+                HorizontalAlignment="Stretch"
+                ItemsSource="{x:Bind ViewModel.ThemeOptions}"
+                DisplayMemberPath="Display"
+                SelectedItem="{x:Bind ViewModel.SelectedTheme, Mode=TwoWay}" />
+
+            <ComboBox
+                Header="窗口材质"
+                HorizontalAlignment="Stretch"
+                ItemsSource="{x:Bind ViewModel.BackdropOptions}"
+                DisplayMemberPath="Display"
+                SelectedItem="{x:Bind ViewModel.SelectedBackdrop, Mode=TwoWay}"
+                IsEnabled="{x:Bind ViewModel.IsBackdropEditable}" />
+
+            <TextBlock
+                Style="{StaticResource SettingsHintStyle}"
+                Text="当前系统不支持该材质，已回退纯色"
+                Visibility="{x:Bind ViewModel.IsBackdropUnsupported, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+
+            <Slider
+                Header="整体不透明度"
+                Minimum="0.3"
+                Maximum="1.0"
+                StepFrequency="0.05"
+                Value="{x:Bind ViewModel.ContentOpacity, Mode=TwoWay}" />
+
+            <Slider
+                Header="背景遮罩强度"
+                Minimum="0"
+                Maximum="0.9"
+                StepFrequency="0.05"
+                Value="{x:Bind ViewModel.MaskOpacity, Mode=TwoWay}" />
+
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button Content="选择背景图" Click="OnChooseBackgroundClick" />
+                <Button
+                    Content="清除背景图"
+                    Click="OnClearBackgroundClick"
+                    IsEnabled="{x:Bind ViewModel.HasBackgroundImage, Mode=OneWay}" />
+            </StackPanel>
+
+            <TextBlock
+                Style="{StaticResource SettingsHintStyle}"
+                Text="{x:Bind ViewModel.BackgroundImageName, Mode=OneWay}" />
+
+            <TextBlock
+                Style="{StaticResource SettingsHintStyle}"
+                Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+                Text="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}" />
+
+            <TextBlock
+                Margin="0,8,0,0"
+                Text="行为"
+                Style="{StaticResource SettingsGroupTitleStyle}" />
+
+            <ToggleSwitch Header="始终置顶" IsOn="{x:Bind ViewModel.AlwaysOnTop, Mode=TwoWay}" />
+
+            <ComboBox
+                Header="分页模式"
+                HorizontalAlignment="Stretch"
+                ItemsSource="{x:Bind ViewModel.PagingModeOptions}"
+                DisplayMemberPath="Display"
+                SelectedItem="{x:Bind ViewModel.SelectedPagingMode, Mode=TwoWay}" />
+
+            <ComboBox
+                Header="每页条数"
+                HorizontalAlignment="Stretch"
+                ItemsSource="{x:Bind ViewModel.PageSizeOptions}"
+                DisplayMemberPath="Display"
+                SelectedItem="{x:Bind ViewModel.SelectedPageSize, Mode=TwoWay}" />
+
+            <TextBlock
+                Margin="0,8,0,0"
+                Text="数据"
+                Style="{StaticResource SettingsGroupTitleStyle}" />
+
+            <Button Content="打开数据目录" Click="OnOpenDataDirectoryClick" />
+
+            <TextBlock
+                Style="{StaticResource SettingsHintStyle}"
+                Text="{x:Bind ViewModel.DataDirectory}" />
+
+            <TextBlock
+                Style="{StaticResource SettingsHintStyle}"
+                Text="{x:Bind ViewModel.Version}" />
+
+        </StackPanel>
+    </ScrollViewer>
+
+</UserControl>

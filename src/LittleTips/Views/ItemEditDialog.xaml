@@ -1,0 +1,36 @@
+<ContentDialog
+    x:Class="LittleTips.Views.ItemEditDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="条目"
+    PrimaryButtonText="保存"
+    CloseButtonText="取消"
+    DefaultButton="Primary">
+
+    <StackPanel Width="380" Spacing="10">
+        <TextBox
+            x:Name="NameBox"
+            Header="功能名称"
+            MaxLength="100" />
+        <TextBox
+            x:Name="CommandBox"
+            Header="快捷指令"
+            Height="120"
+            MaxLength="4000"
+            AcceptsReturn="True"
+            TextWrapping="Wrap" />
+        <TextBox
+            x:Name="RemarkBox"
+            Header="备注（可选）"
+            Height="80"
+            MaxLength="1000"
+            AcceptsReturn="True"
+            TextWrapping="Wrap" />
+        <TextBlock
+            x:Name="ErrorText"
+            TextWrapping="Wrap"
+            Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+            Visibility="Collapsed" />
+    </StackPanel>
+
+</ContentDialog>

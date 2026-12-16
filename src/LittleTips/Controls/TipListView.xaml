@@ -1,0 +1,101 @@
+<UserControl
+    x:Class="LittleTips.Controls.TipListView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:LittleTips.Controls"
+    xmlns:models="using:LittleTips.Models">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="36" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Padding="20,0" ColumnSpacing="12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="2*" />
+                <ColumnDefinition Width="3*" />
+            </Grid.ColumnDefinitions>
+            <TextBlock
+                Text="功能名称"
+                VerticalAlignment="Center"
+                FontFamily="{StaticResource AppUiFontFamily}"
+                FontSize="{StaticResource AppHeaderFontSize}"
+                Foreground="{ThemeResource AppTextSecondaryBrush}" />
+            <TextBlock
+                Grid.Column="1"
+                Text="快捷指令"
+                VerticalAlignment="Center"
+                FontFamily="{StaticResource AppUiFontFamily}"
+                FontSize="{StaticResource AppHeaderFontSize}"
+                Foreground="{ThemeResource AppTextSecondaryBrush}" />
+        </Grid>
+
+        <ListView
+            x:Name="ItemsList"
+            Grid.Row="1"
+            Padding="0"
+            ItemsSource="{x:Bind ViewModel.VisibleItems, Mode=OneWay}"
+            ItemContainerStyle="{StaticResource TipRowContainerStyle}"
+            SelectionMode="None"
+            IsItemClickEnabled="True"
+            ItemClick="OnItemClick">
+
+            <ListView.ItemTemplate>
+                <DataTemplate x:DataType="models:TipItem">
+                    <Grid
+                        Height="{StaticResource AppRowHeight}"
+                        Padding="20,0"
+                        ColumnSpacing="12"
+                        ToolTipService.ToolTip="{x:Bind RemarkOrCommand, Mode=OneWay}"
+                        ToolTipService.Placement="Right">
+
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="2*" />
+                            <ColumnDefinition Width="3*" />
+                        </Grid.ColumnDefinitions>
+
+                        <Grid.ContextFlyout>
+                            <MenuFlyout>
+                                <MenuFlyoutItem Text="编辑" Click="OnEditItemClick" />
+                                <MenuFlyoutItem Text="删除" Click="OnDeleteItemClick" />
+                            </MenuFlyout>
+                        </Grid.ContextFlyout>
+
+                        <Border
+                            Grid.ColumnSpan="2"
+                            CornerRadius="{StaticResource AppItemCornerRadius}"
+                            Background="{ThemeResource AppAccentBrush}"
+                            Opacity="{x:Bind IsCopyFlash, Mode=OneWay, Converter={StaticResource BoolToOpacityConverter}, ConverterParameter=0.18}" />
+
+                        <TextBlock
+                            VerticalAlignment="Center"
+                            MaxLines="1"
+                            TextTrimming="CharacterEllipsis"
+                            Text="{x:Bind Name, Mode=OneWay}"
+                            FontFamily="{StaticResource AppUiFontFamily}"
+                            FontSize="{StaticResource AppRowFontSize}"
+                            Foreground="{ThemeResource AppTextPrimaryBrush}"
+                            AutomationProperties.Name="{x:Bind Name}" />
+
+                        <TextBlock
+                            Grid.Column="1"
+                            VerticalAlignment="Center"
+                            MaxLines="1"
+                            TextTrimming="CharacterEllipsis"
+                            Text="{x:Bind Command, Mode=OneWay}"
+                            FontFamily="{StaticResource AppMonoFontFamily}"
+                            FontSize="{StaticResource AppRowFontSize}"
+                            Foreground="{ThemeResource AppTextSecondaryBrush}" />
+                    </Grid>
+                </DataTemplate>
+            </ListView.ItemTemplate>
+        </ListView>
+
+        <controls:EmptyState
+            Grid.Row="1"
+            Visibility="{x:Bind ViewModel.IsEmpty, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
+            AddRequested="OnAddRequested" />
+    </Grid>
+
+</UserControl>

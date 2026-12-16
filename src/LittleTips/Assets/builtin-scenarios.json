@@ -1,0 +1,587 @@
+{
+  "schemaVersion": 1,
+  "scenarios": [
+    {
+      "id": "a0000000-0000-4000-8000-000000000001",
+      "name": "Git",
+      "order": 0,
+      "isBuiltIn": true,
+      "builtInKey": "git",
+      "createdAt": "2026-12-16T09:00:00+08:00",
+      "updatedAt": "2026-12-16T09:00:00+08:00",
+      "items": [
+        {
+          "id": "11111111-1111-4111-8111-111111111101",
+          "name": "撤销最近一次提交（保留改动）",
+          "command": "git reset --soft HEAD~1",
+          "remark": "只回退提交记录，改动保留在暂存区",
+          "order": 0,
+          "createdAt": "2026-12-16T09:00:00+08:00",
+          "updatedAt": "2026-12-16T09:00:00+08:00"
+        },
+        {
+          "id": "11111111-1111-4111-8111-111111111102",
+          "name": "查看简洁提交图",
+          "command": "git log --oneline --graph --decorate --all",
+          "order": 1,
+          "createdAt": "2026-12-16T09:00:00+08:00",
+          "updatedAt": "2026-12-16T09:00:00+08:00"
+        },
+        {
+          "id": "11111111-1111-4111-8111-111111111103",
+          "name": "暂存指定文件",
+          "command": "git add src/Services/ImportService.cs",
+          "remark": "支持一次列出多个路径",
+          "order": 2,
+          "createdAt": "2026-12-16T09:00:00+08:00",
+          "updatedAt": "2026-12-16T09:00:00+08:00"
+        },
+        {
+          "id": "11111111-1111-4111-8111-111111111104",
+          "name": "交互式变基最近三次提交",
+          "command": "git rebase -i HEAD~3",
+          "remark": "合并、调整顺序或改写提交信息",
+          "order": 3,
+          "createdAt": "2026-12-16T09:00:00+08:00",
+          "updatedAt": "2026-12-16T09:00:00+08:00"
+        },
+        {
+          "id": "11111111-1111-4111-8111-111111111105",
+          "name": "临时保存当前改动",
+          "command": "git stash push -m \"wip\"",
+          "remark": "恢复用 git stash pop",
+          "order": 4,
+          "createdAt": "2026-12-16T09:00:00+08:00",
+          "updatedAt": "2026-12-16T09:00:00+08:00"
+        },
+        {
+          "id": "11111111-1111-4111-8111-111111111106",
+          "name": "拣选指定提交到当前分支",
+          "command": "git cherry-pick <commit-hash>",
+          "order": 5,
+          "createdAt": "2026-12-16T09:00:00+08:00",
+          "updatedAt": "2026-12-16T09:00:00+08:00"
+        },
+        {
+          "id": "11111111-1111-4111-8111-111111111107",
+          "name": "丢弃工作区全部改动",
+          "command": "git checkout -- .",
+          "remark": "不可恢复，执行前确认改动不需要保留",
+          "order": 6,
+          "createdAt": "2026-12-16T09:00:00+08:00",
+          "updatedAt": "2026-12-16T09:00:00+08:00"
+        },
+        {
+          "id": "11111111-1111-4111-8111-111111111108",
+          "name": "查看某文件的修改历史",
+          "command": "git log -p --follow -- <file-path>",
+          "order": 7,
+          "createdAt": "2026-12-16T09:00:00+08:00",
+          "updatedAt": "2026-12-16T09:00:00+08:00"
+        },
+        {
+          "id": "11111111-1111-4111-8111-111111111109",
+          "name": "批量删除已合并分支",
+          "command": "git branch --merged main | grep -v \"\\*\\|main\" | xargs -r git branch -d",
+          "remark": "含管道与转义，执行前先 dry-run 确认列表",
+          "order": 8,
+          "createdAt": "2026-12-16T09:00:00+08:00",
+          "updatedAt": "2026-12-16T09:00:00+08:00"
+        },
+        {
+          "id": "11111111-1111-4111-8111-111111111110",
+          "name": "查看某次提交的改动统计",
+          "command": "git show --stat <commit-hash>",
+          "order": 9,
+          "createdAt": "2026-12-16T09:00:00+08:00",
+          "updatedAt": "2026-12-16T09:00:00+08:00"
+        },
+        {
+          "id": "11111111-1111-4111-8111-111111111111",
+          "name": "拉取并变基到主干",
+          "command": "git pull --rebase origin main",
+          "remark": "提交前先执行，避免产生合并提交",
+          "order": 10,
+          "createdAt": "2026-12-16T09:00:00+08:00",
+          "updatedAt": "2026-12-16T09:00:00+08:00"
+        }
+      ]
+    },
+    {
+      "id": "a0000000-0000-4000-8000-000000000002",
+      "name": "Docker",
+      "order": 1,
+      "isBuiltIn": true,
+      "builtInKey": "docker",
+      "createdAt": "2026-12-16T09:00:00+08:00",
+      "updatedAt": "2026-12-16T09:00:00+08:00",
+      "items": [
+        {
+          "id": "22222222-2222-4222-8222-222222222201",
+          "name": "列出运行中容器",
+          "command": "docker ps --format \"table {{.Names}}\\t{{.Image}}\\t{{.Status}}\"",
+          "remark": "只显示名称、镜像、状态三列",
+          "order": 0,
+          "createdAt": "2026-12-16T09:00:00+08:00",
+          "updatedAt": "2026-12-16T09:00:00+08:00"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222202",
+          "name": "查看容器日志（最后 200 行）",
+          "command": "docker logs -f --tail=200 <容器名>",
+          "remark": "持续跟踪输出，Ctrl+C 退出",
+          "order": 1,
+          "createdAt": "2026-12-16T09:00:00+08:00",
+          "updatedAt": "2026-12-16T09:00:00+08:00"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222203",
+          "name": "进入容器 Shell",
+          "command": "docker exec -it <容器名> sh",
+          "remark": "镜像没有 bash 时用 sh",
+          "order": 2,
+          "createdAt": "2026-12-16T09:00:00+08:00",
+          "updatedAt": "2026-12-16T09:00:00+08:00"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222204",
+          "name": "查看容器资源占用",
+          "command": "docker stats --no-stream",
+          "remark": "一次性输出，适合截图",
+          "order": 3,
+          "createdAt": "2026-12-16T09:00:00+08:00",
+          "updatedAt": "2026-12-16T09:00:00+08:00"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222205",
+          "name": "清理悬空镜像",
+          "command": "docker image prune -f",
+          "remark": "不影响使用中的镜像",
+          "order": 4,
+          "createdAt": "2026-12-16T09:00:00+08:00",
+          "updatedAt": "2026-12-16T09:00:00+08:00"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222206",
+          "name": "强制删除已停止容器",
+          "command": "docker rm -f <容器名>",
+          "order": 5,
+          "createdAt": "2026-12-16T09:00:00+08:00",
+          "updatedAt": "2026-12-16T09:00:00+08:00"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222207",
+          "name": "查看容器详情",
+          "command": "docker inspect <容器名>",
+          "remark": "配合 --format 提取单个字段",
+          "order": 6,
+          "createdAt": "2026-12-16T09:00:00+08:00",
+          "updatedAt": "2026-12-16T09:00:00+08:00"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222208",
+          "name": "复制文件到容器",
+          "command": "docker cp <本地路径> <容器名>:<容器路径>",
+          "order": 7,
+          "createdAt": "2026-12-16T09:00:00+08:00",
+          "updatedAt": "2026-12-16T09:00:00+08:00"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222209",
+          "name": "后台启动 compose 并重建",
+          "command": "docker compose up -d --build",
+          "order": 8,
+          "createdAt": "2026-12-16T09:00:00+08:00",
+          "updatedAt": "2026-12-16T09:00:00+08:00"
+        },
+        {
+          "id": "22222222-2222-4222-8222-222222222210",
+          "name": "清理未使用的网络与卷",
+          "command": "docker system prune -f --volumes",
+          "remark": "会删除未被引用的数据卷，执行前确认",
+          "order": 9,
+          "createdAt": "2026-12-16T09:00:00+08:00",
+          "updatedAt": "2026-12-16T09:00:00+08:00"
+        }
+      ]
+    },
+    {
+      "id": "a0000000-0000-4000-8000-000000000003",
+      "name": "PowerShell",
+      "order": 2,
+      "isBuiltIn": true,
+      "builtInKey": "powershell",
+      "createdAt": "2026-12-16T09:00:00+08:00",
+      "updatedAt": "2026-12-16T09:00:00+08:00",
+      "items": [
+        {
+          "id": "33333333-3333-4333-8333-333333333301",
+          "name": "列出目录内容（含隐藏）",
+          "command": "Get-ChildItem -Force",
+          "remark": "别名 dir / ls 在 PowerShell 中同样可用",
+          "order": 0,
+          "createdAt": "2026-12-16T09:00:00+08:00",
+          "updatedAt": "2026-12-16T09:00:00+08:00"
+        },
+        {
+          "id": "33333333-3333-4333-8333-333333333302",
+          "name": "递归搜索文件内容",
+          "command": "Get-ChildItem -Recurse -Filter *.cs | Select-String -Pattern \"TODO\"",
+          "order": 1,
+          "createdAt": "2026-12-16T09:00:00+08:00",
+          "updatedAt": "2026-12-16T09:00:00+08:00"
+        },
+        {
+          "id": "33333333-3333-4333-8333-333333333303",
+          "name": "统计最大的 10 个文件",
+          "command": "Get-ChildItem -Recurse -File | Sort-Object Length -Descending | Select-Object -First 10 FullName, Length",
+          "order": 2,
+          "createdAt": "2026-12-16T09:00:00+08:00",
+          "updatedAt": "2026-12-16T09:00:00+08:00"
+        },
+        {
+          "id": "33333333-3333-4333-8333-333333333304",
+          "name": "查看端口占用",
+          "command": "Get-NetTCPConnection -LocalPort 8080 | Select-Object LocalAddress, LocalPort, State, OwningProcess",
+          "remark": "再用 Get-Process -Id <PID> 查进程",
+          "order": 3,
+          "createdAt": "2026-12-16T09:00:00+08:00",
+          "updatedAt": "2026-12-16T09:00:00+08:00"
+        },
+        {
+          "id": "33333333-3333-4333-8333-333333333305",
+          "name": "结束指定进程",
+          "command": "Stop-Process -Id <PID> -Force",
+          "order": 4,
+          "createdAt": "2026-12-16T09:00:00+08:00",
+          "updatedAt": "2026-12-16T09:00:00+08:00"
+        },
+        {
+          "id": "33333333-3333-4333-8333-333333333306",
+          "name": "导出为 CSV",
+          "command": "Get-Process | Export-Csv -Path processes.csv -NoTypeInformation -Encoding UTF8",
+          "order": 5,
+          "createdAt": "2026-12-16T09:00:00+08:00",
+          "updatedAt": "2026-12-16T09:00:00+08:00"
+        },
+        {
+          "id": "33333333-3333-4333-8333-333333333307",
+          "name": "查看命令历史",
+          "command": "Get-History | Format-Table -AutoSize",
+          "order": 6,
+          "createdAt": "2026-12-16T09:00:00+08:00",
+          "updatedAt": "2026-12-16T09:00:00+08:00"
+        },
+        {
+          "id": "33333333-3333-4333-8333-333333333308",
+          "name": "设置执行策略（当前用户）",
+          "command": "Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned",
+          "remark": "仅当前用户生效，无需管理员权限",
+          "order": 7,
+          "createdAt": "2026-12-16T09:00:00+08:00",
+          "updatedAt": "2026-12-16T09:00:00+08:00"
+        },
+        {
+          "id": "33333333-3333-4333-8333-333333333309",
+          "name": "压缩目录",
+          "command": "Compress-Archive -Path .\\dist\\* -DestinationPath .\\dist.zip -Force",
+          "order": 8,
+          "createdAt": "2026-12-16T09:00:00+08:00",
+          "updatedAt": "2026-12-16T09:00:00+08:00"
+        },
+        {
+          "id": "33333333-3333-4333-8333-333333333310",
+          "name": "查看环境变量",
+          "command": "Get-ChildItem Env: | Sort-Object Name",
+          "order": 9,
+          "createdAt": "2026-12-16T09:00:00+08:00",
+          "updatedAt": "2026-12-16T09:00:00+08:00"
+        }
+      ]
+    },
+    {
+      "id": "a0000000-0000-4000-8000-000000000004",
+      "name": "VS Code",
+      "order": 3,
+      "isBuiltIn": true,
+      "builtInKey": "vscode",
+      "createdAt": "2026-12-16T09:00:00+08:00",
+      "updatedAt": "2026-12-16T09:00:00+08:00",
+      "items": [
+        {
+          "id": "44444444-4444-4444-8444-444444444401",
+          "name": "比较两个文件",
+          "command": "code --diff <文件A> <文件B>",
+          "order": 0,
+          "createdAt": "2026-12-16T09:00:00+08:00",
+          "updatedAt": "2026-12-16T09:00:00+08:00"
+        },
+        {
+          "id": "44444444-4444-4444-8444-444444444402",
+          "name": "在当前窗口打开目录",
+          "command": "code .",
+          "order": 1,
+          "createdAt": "2026-12-16T09:00:00+08:00",
+          "updatedAt": "2026-12-16T09:00:00+08:00"
+        },
+        {
+          "id": "44444444-4444-4444-8444-444444444403",
+          "name": "打开远程 SSH 窗口",
+          "command": "code --remote ssh-remote+<主机名> <远程目录>",
+          "remark": "需先安装 Remote - SSH 扩展",
+          "order": 2,
+          "createdAt": "2026-12-16T09:00:00+08:00",
+          "updatedAt": "2026-12-16T09:00:00+08:00"
+        },
+        {
+          "id": "44444444-4444-4444-8444-444444444404",
+          "name": "命令面板",
+          "command": "Ctrl+Shift+P",
+          "remark": "所有命令与设置项入口",
+          "order": 3,
+          "createdAt": "2026-12-16T09:00:00+08:00",
+          "updatedAt": "2026-12-16T09:00:00+08:00"
+        },
+        {
+          "id": "44444444-4444-4444-8444-444444444405",
+          "name": "快速打开文件",
+          "command": "Ctrl+P",
+          "order": 4,
+          "createdAt": "2026-12-16T09:00:00+08:00",
+          "updatedAt": "2026-12-16T09:00:00+08:00"
+        },
+        {
+          "id": "44444444-4444-4444-8444-444444444406",
+          "name": "全局搜索",
+          "command": "Ctrl+Shift+F",
+          "order": 5,
+          "createdAt": "2026-12-16T09:00:00+08:00",
+          "updatedAt": "2026-12-16T09:00:00+08:00"
+        },
+        {
+          "id": "44444444-4444-4444-8444-444444444407",
+          "name": "多光标编辑（下一处）",
+          "command": "Ctrl+D",
+          "order": 6,
+          "createdAt": "2026-12-16T09:00:00+08:00",
+          "updatedAt": "2026-12-16T09:00:00+08:00"
+        },
+        {
+          "id": "44444444-4444-4444-8444-444444444408",
+          "name": "格式化文档",
+          "command": "Shift+Alt+F",
+          "order": 7,
+          "createdAt": "2026-12-16T09:00:00+08:00",
+          "updatedAt": "2026-12-16T09:00:00+08:00"
+        },
+        {
+          "id": "44444444-4444-4444-8444-444444444409",
+          "name": "打开集成终端",
+          "command": "Ctrl+`",
+          "order": 8,
+          "createdAt": "2026-12-16T09:00:00+08:00",
+          "updatedAt": "2026-12-16T09:00:00+08:00"
+        },
+        {
+          "id": "44444444-4444-4444-8444-444444444410",
+          "name": "重命名符号",
+          "command": "F2",
+          "remark": "跨文件重命名，优于手工查找替换",
+          "order": 9,
+          "createdAt": "2026-12-16T09:00:00+08:00",
+          "updatedAt": "2026-12-16T09:00:00+08:00"
+        }
+      ]
+    },
+    {
+      "id": "a0000000-0000-4000-8000-000000000005",
+      "name": "SQL",
+      "order": 4,
+      "isBuiltIn": true,
+      "builtInKey": "sql",
+      "createdAt": "2026-12-16T09:00:00+08:00",
+      "updatedAt": "2026-12-16T09:00:00+08:00",
+      "items": [
+        {
+          "id": "55555555-5555-4555-8555-555555555501",
+          "name": "查看执行计划",
+          "command": "EXPLAIN SELECT * FROM orders WHERE user_id = 1001;",
+          "remark": "MySQL 用 EXPLAIN，PostgreSQL 用 EXPLAIN ANALYZE",
+          "order": 0,
+          "createdAt": "2026-12-16T09:00:00+08:00",
+          "updatedAt": "2026-12-16T09:00:00+08:00"
+        },
+        {
+          "id": "55555555-5555-4555-8555-555555555502",
+          "name": "按用户统计订单数",
+          "command": "SELECT user_id, COUNT(*) AS order_count FROM orders GROUP BY user_id ORDER BY order_count DESC LIMIT 20;",
+          "order": 1,
+          "createdAt": "2026-12-16T09:00:00+08:00",
+          "updatedAt": "2026-12-16T09:00:00+08:00"
+        },
+        {
+          "id": "55555555-5555-4555-8555-555555555503",
+          "name": "窗口函数排名",
+          "command": "SELECT user_id, amount, RANK() OVER (PARTITION BY user_id ORDER BY amount DESC) AS rnk FROM orders;",
+          "order": 2,
+          "createdAt": "2026-12-16T09:00:00+08:00",
+          "updatedAt": "2026-12-16T09:00:00+08:00"
+        },
+        {
+          "id": "55555555-5555-4555-8555-555555555504",
+          "name": "查看表结构",
+          "command": "DESC orders;",
+          "remark": "PostgreSQL 用 \\d orders",
+          "order": 3,
+          "createdAt": "2026-12-16T09:00:00+08:00",
+          "updatedAt": "2026-12-16T09:00:00+08:00"
+        },
+        {
+          "id": "55555555-5555-4555-8555-555555555505",
+          "name": "查看表的索引",
+          "command": "SHOW INDEX FROM orders;",
+          "order": 4,
+          "createdAt": "2026-12-16T09:00:00+08:00",
+          "updatedAt": "2026-12-16T09:00:00+08:00"
+        },
+        {
+          "id": "55555555-5555-4555-8555-555555555506",
+          "name": "创建联合索引",
+          "command": "CREATE INDEX idx_orders_user_status ON orders (user_id, status);",
+          "remark": "遵循最左前缀原则，区分度高的列在前",
+          "order": 5,
+          "createdAt": "2026-12-16T09:00:00+08:00",
+          "updatedAt": "2026-12-16T09:00:00+08:00"
+        },
+        {
+          "id": "55555555-5555-4555-8555-555555555507",
+          "name": "查看正在执行的语句",
+          "command": "SHOW FULL PROCESSLIST;",
+          "remark": "定位慢查询与锁等待",
+          "order": 6,
+          "createdAt": "2026-12-16T09:00:00+08:00",
+          "updatedAt": "2026-12-16T09:00:00+08:00"
+        },
+        {
+          "id": "55555555-5555-4555-8555-555555555508",
+          "name": "安全更新（带条件）",
+          "command": "UPDATE orders SET status = 'closed' WHERE id = 1001 AND status = 'pending';",
+          "remark": "UPDATE/DELETE 必须带 WHERE，先 SELECT 验证范围",
+          "order": 7,
+          "createdAt": "2026-12-16T09:00:00+08:00",
+          "updatedAt": "2026-12-16T09:00:00+08:00"
+        },
+        {
+          "id": "55555555-5555-4555-8555-555555555509",
+          "name": "分页查询（延迟关联）",
+          "command": "SELECT o.* FROM orders o JOIN (SELECT id FROM orders ORDER BY created_at DESC LIMIT 20 OFFSET 100000) t ON o.id = t.id;",
+          "remark": "深分页优化，避免全表扫描",
+          "order": 8,
+          "createdAt": "2026-12-16T09:00:00+08:00",
+          "updatedAt": "2026-12-16T09:00:00+08:00"
+        },
+        {
+          "id": "55555555-5555-4555-8555-555555555510",
+          "name": "查看表大小",
+          "command": "SELECT table_name, ROUND((data_length + index_length) / 1024 / 1024, 2) AS size_mb FROM information_schema.tables WHERE table_schema = DATABASE() ORDER BY size_mb DESC;",
+          "order": 9,
+          "createdAt": "2026-12-16T09:00:00+08:00",
+          "updatedAt": "2026-12-16T09:00:00+08:00"
+        }
+      ]
+    },
+    {
+      "id": "a0000000-0000-4000-8000-000000000006",
+      "name": "Linux",
+      "order": 5,
+      "isBuiltIn": true,
+      "builtInKey": "linux",
+      "createdAt": "2026-12-16T09:00:00+08:00",
+      "updatedAt": "2026-12-16T09:00:00+08:00",
+      "items": [
+        {
+          "id": "66666666-6666-4666-8666-666666666601",
+          "name": "按名称查找文件",
+          "command": "find . -type f -name \"*.log\" -mtime -7",
+          "remark": "查找最近 7 天修改过的日志文件",
+          "order": 0,
+          "createdAt": "2026-12-16T09:00:00+08:00",
+          "updatedAt": "2026-12-16T09:00:00+08:00"
+        },
+        {
+          "id": "66666666-6666-4666-8666-666666666602",
+          "name": "递归搜索文本",
+          "command": "grep -rn --include=\"*.conf\" \"listen\" /etc/",
+          "order": 1,
+          "createdAt": "2026-12-16T09:00:00+08:00",
+          "updatedAt": "2026-12-16T09:00:00+08:00"
+        },
+        {
+          "id": "66666666-6666-4666-8666-666666666603",
+          "name": "查看进程",
+          "command": "ps aux --sort=-%mem | head -20",
+          "remark": "按内存占用排序",
+          "order": 2,
+          "createdAt": "2026-12-16T09:00:00+08:00",
+          "updatedAt": "2026-12-16T09:00:00+08:00"
+        },
+        {
+          "id": "66666666-6666-4666-8666-666666666604",
+          "name": "查看监听端口",
+          "command": "ss -tulnp | grep :8080",
+          "order": 3,
+          "createdAt": "2026-12-16T09:00:00+08:00",
+          "updatedAt": "2026-12-16T09:00:00+08:00"
+        },
+        {
+          "id": "66666666-6666-4666-8666-666666666605",
+          "name": "打包并压缩目录",
+          "command": "tar -czvf backup-$(date +%Y%m%d).tar.gz /data/app",
+          "order": 4,
+          "createdAt": "2026-12-16T09:00:00+08:00",
+          "updatedAt": "2026-12-16T09:00:00+08:00"
+        },
+        {
+          "id": "66666666-6666-4666-8666-666666666606",
+          "name": "实时查看日志",
+          "command": "tail -f -n 200 /var/log/app.log",
+          "order": 5,
+          "createdAt": "2026-12-16T09:00:00+08:00",
+          "updatedAt": "2026-12-16T09:00:00+08:00"
+        },
+        {
+          "id": "66666666-6666-4666-8666-666666666607",
+          "name": "查看磁盘占用",
+          "command": "du -sh /* 2>/dev/null | sort -hr | head -20",
+          "order": 6,
+          "createdAt": "2026-12-16T09:00:00+08:00",
+          "updatedAt": "2026-12-16T09:00:00+08:00"
+        },
+        {
+          "id": "66666666-6666-4666-8666-666666666608",
+          "name": "查看系统负载",
+          "command": "uptime && free -h",
+          "order": 7,
+          "createdAt": "2026-12-16T09:00:00+08:00",
+          "updatedAt": "2026-12-16T09:00:00+08:00"
+        },
+        {
+          "id": "66666666-6666-4666-8666-666666666609",
+          "name": "查看文件权限并修改",
+          "command": "chmod 640 config.yml && chown app:app config.yml",
+          "order": 8,
+          "createdAt": "2026-12-16T09:00:00+08:00",
+          "updatedAt": "2026-12-16T09:00:00+08:00"
+        },
+        {
+          "id": "66666666-6666-4666-8666-666666666610",
+          "name": "统计代码行数",
+          "command": "find . -name \"*.cs\" -not -path \"*/obj/*\" | xargs wc -l | tail -1",
+          "order": 9,
+          "createdAt": "2026-12-16T09:00:00+08:00",
+          "updatedAt": "2026-12-16T09:00:00+08:00"
+        }
+      ]
+    }
+  ]
+}

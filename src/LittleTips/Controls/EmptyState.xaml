@@ -1,0 +1,29 @@
+<UserControl
+    x:Class="LittleTips.Controls.EmptyState"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <StackPanel
+        HorizontalAlignment="Center"
+        VerticalAlignment="Center"
+        Spacing="12">
+
+        <FontIcon
+            Glyph="&#xE8C8;"
+            FontSize="36"
+            Foreground="{ThemeResource AppTextSecondaryBrush}" />
+
+        <TextBlock
+            Text="当前场景还没有条目"
+            HorizontalAlignment="Center"
+            FontFamily="{StaticResource AppUiFontFamily}"
+            FontSize="{StaticResource AppRowFontSize}"
+            Foreground="{ThemeResource AppTextSecondaryBrush}" />
+
+        <Button
+            Content="手动新增"
+            HorizontalAlignment="Center"
+            Click="OnAddClick" />
+    </StackPanel>
+
+</UserControl>

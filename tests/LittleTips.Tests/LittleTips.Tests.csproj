@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <IsPackable>false</IsPackable>
+    <Platforms>x64</Platforms>
+    <RootNamespace>LittleTips.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.*" />
+    <PackageReference Include="xunit" Version="2.*" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.*" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.*" />
+  </ItemGroup>
+
+  <!-- 服务层与模型不依赖 WinUI，直接编译源码以便 dotnet test 运行 -->
+  <ItemGroup>
+    <Compile Include="..\..\src\LittleTips\Models\**\*.cs" LinkBase="Models" />
+    <Compile Include="..\..\src\LittleTips\Helpers\AtomicFile.cs" LinkBase="Helpers" />
+    <Compile Include="..\..\src\LittleTips\Helpers\Debouncer.cs" LinkBase="Helpers" />
+    <Compile Include="..\..\src\LittleTips\Helpers\JsonDefaults.cs" LinkBase="Helpers" />
+    <Compile Include="..\..\src\LittleTips\Helpers\ObservableRangeCollection.cs" LinkBase="Helpers" />
+    <Compile Include="..\..\src\LittleTips\Services\Logger.cs" LinkBase="Services" />
+    <Compile Include="..\..\src\LittleTips\Services\PathService.cs" LinkBase="Services" />
+    <Compile Include="..\..\src\LittleTips\Services\ScenarioService.cs" LinkBase="Services" />
+    <Compile Include="..\..\src\LittleTips\Services\SettingsService.cs" LinkBase="Services" />
+  </ItemGroup>
+
+</Project>

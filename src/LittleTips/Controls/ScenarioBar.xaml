@@ -1,0 +1,65 @@
+<UserControl
+    x:Class="LittleTips.Controls.ScenarioBar"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:LittleTips.ViewModels">
+
+    <Grid Height="{StaticResource AppScenarioBarHeight}">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+
+        <ScrollViewer
+            Grid.Column="0"
+            Margin="12,0,0,0"
+            VerticalAlignment="Center"
+            HorizontalScrollBarVisibility="Auto"
+            HorizontalScrollMode="Enabled"
+            VerticalScrollBarVisibility="Disabled"
+            VerticalScrollMode="Disabled">
+
+            <ItemsControl ItemsSource="{x:Bind ViewModel.Scenarios, Mode=OneWay}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ScenarioItemViewModel">
+                        <Button
+                            Style="{StaticResource ScenarioTabButtonStyle}"
+                            Command="{x:Bind SelectCommand}"
+                            AutomationProperties.Name="{x:Bind Name}"
+                            ToolTipService.ToolTip="{x:Bind Name}">
+                            <StackPanel>
+                                <TextBlock
+                                    Text="{x:Bind Name, Mode=OneWay}"
+                                    HorizontalAlignment="Center"
+                                    Foreground="{ThemeResource AppTextPrimaryBrush}" />
+                                <Border
+                                    Height="3"
+                                    Margin="0,3,0,0"
+                                    CornerRadius="2"
+                                    Background="{ThemeResource AppAccentBrush}"
+                                    Visibility="{x:Bind IsSelected, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+                            </StackPanel>
+                        </Button>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+
+        <Button
+            Grid.Column="1"
+            Margin="4,0,12,0"
+            VerticalAlignment="Center"
+            Style="{StaticResource TitleBarIconButtonStyle}"
+            Click="OnCreateScenarioClick"
+            ToolTipService.ToolTip="新建场景"
+            AutomationProperties.Name="新建场景">
+            <FontIcon Glyph="&#xE710;" FontSize="14" />
+        </Button>
+    </Grid>
+
+</UserControl>

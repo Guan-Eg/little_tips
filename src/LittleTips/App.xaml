@@ -1,0 +1,22 @@
+<Application
+    x:Class="LittleTips.App"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:helpers="using:LittleTips.Helpers">
+
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
+                <ResourceDictionary Source="ms-appx:///Assets/Themes/Colors.xaml" />
+                <ResourceDictionary Source="ms-appx:///Assets/Themes/Brushes.xaml" />
+                <ResourceDictionary Source="ms-appx:///Assets/Themes/Typography.xaml" />
+                <ResourceDictionary Source="ms-appx:///Assets/Themes/Controls.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <helpers:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter" />
+            <helpers:BoolToOpacityConverter x:Key="BoolToOpacityConverter" />
+        </ResourceDictionary>
+    </Application.Resources>
+
+</Application>
