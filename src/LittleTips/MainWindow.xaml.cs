@@ -26,7 +26,7 @@ public sealed partial class MainWindow : Window
     private readonly ScenarioBar _scenarioBar;
     private readonly TipListView _tipListView;
 
-    private Flyout? _settingsFlyout;
+    private SettingsWindow? _settingsWindow;
     private string? _loadedBackgroundPath;
     private ThemeMode? _appliedTheme;
     private BackdropKind? _appliedBackdrop;
@@ -48,8 +48,10 @@ public sealed partial class MainWindow : Window
 
         InitializeComponent();
 
-        _appWindow = AppWindow.GetFromWindowId(Win32Interop.GetWindowIdFromWindow(WindowNative.GetWindowHandle(this)));
-        _appWindowService = new AppWindowService(_appWindow, WindowNative.GetWindowHandle(this));
+        var hwnd = WindowNative.GetWindowHandle(this);
+        var windowId = Win32Interop.GetWindowIdFromWindow(hwnd);
+        _appWindow = AppWindow.GetFromWindowId(windowId);
+        _appWindowService = new AppWindowService(_appWindow, windowId, hwnd);
 
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(TitleBarDragArea);
@@ -207,14 +209,13 @@ public sealed partial class MainWindow : Window
 
     private void OnSettingsClick(object sender, RoutedEventArgs e)
     {
-        _settingsFlyout ??= new Flyout
+        if (_settingsWindow is null)
         {
-            Content = new SettingsFlyout(this, SettingsViewModel),
-            Placement = FlyoutPlacementMode.BottomEdgeAlignedRight,
-            FlyoutPresenterStyle = (Style)Application.Current.Resources["SettingsFlyoutPresenterStyle"]
-        };
+            _settingsWindow = new SettingsWindow(_settings, SettingsViewModel);
+            _settingsWindow.Closed += (_, _) => _settingsWindow = null;
+        }
 
-        _settingsFlyout.ShowAt((FrameworkElement)sender);
+        _settingsWindow.Activate();
     }
 
     private async void OnCreateScenarioRequested(object? sender, EventArgs e)
@@ -291,6 +292,8 @@ public sealed partial class MainWindow : Window
 
     private void OnClosed(object sender, WindowEventArgs args)
     {
+        _settingsWindow?.Close();
+
         _appWindowService.CapturePlacement(_settings.Current.Window);
         _settings.SaveNow();
         _logger.Info("App", "窗口关闭，已保存设置");

@@ -12,6 +12,16 @@ public sealed partial class SettingsViewModel : ObservableObject
     private readonly BackdropService _backdrop;
     private readonly Logger _logger;
 
+    // 上一次已通知界面的值：只有真正变化才重发通知，避免双向绑定回推造成死循环
+    private ThemeMode _notifiedTheme;
+    private BackdropKind _notifiedBackdrop;
+    private PagingMode _notifiedPagingMode;
+    private int _notifiedPageSize;
+    private double _notifiedContentOpacity;
+    private double _notifiedMaskOpacity;
+    private bool _notifiedAlwaysOnTop;
+    private string? _notifiedBackgroundPath;
+
     public SettingsViewModel(PathService paths, ISettingsService settings, BackdropService backdrop, Logger logger)
     {
         _paths = paths;
@@ -19,6 +29,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         _backdrop = backdrop;
         _logger = logger;
 
+        CaptureSnapshot();
         _settings.Changed += (_, _) => RaiseAllChanged();
     }
 
@@ -55,7 +66,8 @@ public sealed partial class SettingsViewModel : ObservableObject
         get => Find(ThemeOptions, _settings.Current.Appearance.ThemeMode);
         set
         {
-            if (value is null) return;
+            if (value is null || value.Value == _settings.Current.Appearance.ThemeMode) return;
+
             _settings.Current.Appearance.ThemeMode = value.Value;
             _settings.RequestSave();
         }
@@ -66,7 +78,8 @@ public sealed partial class SettingsViewModel : ObservableObject
         get => Find(BackdropOptions, _settings.Current.Appearance.Backdrop);
         set
         {
-            if (value is null) return;
+            if (value is null || value.Value == _settings.Current.Appearance.Backdrop) return;
+
             _settings.Current.Appearance.Backdrop = value.Value;
             _settings.RequestSave();
         }
@@ -77,7 +90,8 @@ public sealed partial class SettingsViewModel : ObservableObject
         get => Find(PagingModeOptions, _settings.Current.Behavior.PagingMode);
         set
         {
-            if (value is null) return;
+            if (value is null || value.Value == _settings.Current.Behavior.PagingMode) return;
+
             _settings.Current.Behavior.PagingMode = value.Value;
             _settings.RequestSave();
         }
@@ -88,7 +102,8 @@ public sealed partial class SettingsViewModel : ObservableObject
         get => Find(PageSizeOptions, _settings.Current.Behavior.PageSize);
         set
         {
-            if (value is null) return;
+            if (value is null || value.Value == _settings.Current.Behavior.PageSize) return;
+
             _settings.Current.Behavior.PageSize = value.Value;
             _settings.RequestSave();
         }
@@ -126,6 +141,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         set
         {
             if (_settings.Current.Window.AlwaysOnTop == value) return;
+
             _settings.Current.Window.AlwaysOnTop = value;
             _settings.RequestSave();
         }
@@ -208,16 +224,72 @@ public sealed partial class SettingsViewModel : ObservableObject
     private static OptionItem<T> Find<T>(IReadOnlyList<OptionItem<T>> options, T value) =>
         options.FirstOrDefault(o => EqualityComparer<T>.Default.Equals(o.Value, value)) ?? options[0];
 
+    private void CaptureSnapshot()
+    {
+        var settings = _settings.Current;
+
+        _notifiedTheme = settings.Appearance.ThemeMode;
+        _notifiedBackdrop = settings.Appearance.Backdrop;
+        _notifiedPagingMode = settings.Behavior.PagingMode;
+        _notifiedPageSize = settings.Behavior.PageSize;
+        _notifiedContentOpacity = settings.Appearance.ContentOpacity;
+        _notifiedMaskOpacity = settings.Appearance.MaskOpacity;
+        _notifiedAlwaysOnTop = settings.Window.AlwaysOnTop;
+        _notifiedBackgroundPath = settings.Appearance.BackgroundImagePath;
+    }
+
+    /// <summary>只对真正变化的设置项重发通知。</summary>
     private void RaiseAllChanged()
     {
-        OnPropertyChanged(nameof(SelectedTheme));
-        OnPropertyChanged(nameof(SelectedBackdrop));
-        OnPropertyChanged(nameof(SelectedPagingMode));
-        OnPropertyChanged(nameof(SelectedPageSize));
-        OnPropertyChanged(nameof(ContentOpacity));
-        OnPropertyChanged(nameof(MaskOpacity));
-        OnPropertyChanged(nameof(AlwaysOnTop));
-        OnPropertyChanged(nameof(HasBackgroundImage));
-        OnPropertyChanged(nameof(BackgroundImageName));
+        var settings = _settings.Current;
+
+        if (settings.Appearance.ThemeMode != _notifiedTheme)
+        {
+            _notifiedTheme = settings.Appearance.ThemeMode;
+            OnPropertyChanged(nameof(SelectedTheme));
+        }
+
+        if (settings.Appearance.Backdrop != _notifiedBackdrop)
+        {
+            _notifiedBackdrop = settings.Appearance.Backdrop;
+            OnPropertyChanged(nameof(SelectedBackdrop));
+        }
+
+        if (settings.Behavior.PagingMode != _notifiedPagingMode)
+        {
+            _notifiedPagingMode = settings.Behavior.PagingMode;
+            OnPropertyChanged(nameof(SelectedPagingMode));
+        }
+
+        if (settings.Behavior.PageSize != _notifiedPageSize)
+        {
+            _notifiedPageSize = settings.Behavior.PageSize;
+            OnPropertyChanged(nameof(SelectedPageSize));
+        }
+
+        if (Math.Abs(settings.Appearance.ContentOpacity - _notifiedContentOpacity) >= 0.001)
+        {
+            _notifiedContentOpacity = settings.Appearance.ContentOpacity;
+            OnPropertyChanged(nameof(ContentOpacity));
+        }
+
+        if (Math.Abs(settings.Appearance.MaskOpacity - _notifiedMaskOpacity) >= 0.001)
+        {
+            _notifiedMaskOpacity = settings.Appearance.MaskOpacity;
+            OnPropertyChanged(nameof(MaskOpacity));
+        }
+
+        if (settings.Window.AlwaysOnTop != _notifiedAlwaysOnTop)
+        {
+            _notifiedAlwaysOnTop = settings.Window.AlwaysOnTop;
+            OnPropertyChanged(nameof(AlwaysOnTop));
+        }
+
+        if (!string.Equals(settings.Appearance.BackgroundImagePath, _notifiedBackgroundPath, StringComparison.Ordinal))
+        {
+            _notifiedBackgroundPath = settings.Appearance.BackgroundImagePath;
+            OnPropertyChanged(nameof(HasBackgroundImage));
+            OnPropertyChanged(nameof(BackgroundImageName));
+        }
     }
 }

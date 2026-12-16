@@ -1,5 +1,6 @@
 using LittleTips.Interop;
 using LittleTips.Models;
+using Microsoft.UI;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Windows.Graphics;
@@ -12,11 +13,13 @@ public sealed class AppWindowService
     private const int DefaultMargin = 24;
 
     private readonly AppWindow _appWindow;
+    private readonly WindowId _windowId;
     private readonly IntPtr _hwnd;
 
-    public AppWindowService(AppWindow appWindow, IntPtr hwnd)
+    public AppWindowService(AppWindow appWindow, WindowId windowId, IntPtr hwnd)
     {
         _appWindow = appWindow;
+        _windowId = windowId;
         _hwnd = hwnd;
     }
 
@@ -79,12 +82,21 @@ public sealed class AppWindowService
         if (value) NativeMethods.ReassertTopmost(_hwnd);
     }
 
-    private static bool IsRectVisible(int x, int y, int width, int height)
+    /// <summary>只取窗口所在显示器与主显示器，不枚举 DisplayArea.FindAll()（该接口在部分环境下无法投影为可枚举集合）。</summary>
+    private bool IsRectVisible(int x, int y, int width, int height)
     {
         if (x == int.MinValue || y == int.MinValue) return false;
 
-        foreach (var area in DisplayArea.FindAll())
+        var areas = new[]
         {
+            DisplayArea.GetFromWindowId(_windowId, DisplayAreaFallback.Nearest),
+            DisplayArea.Primary
+        };
+
+        foreach (var area in areas)
+        {
+            if (area is null) continue;
+
             var work = area.WorkArea;
             var visibleWidth = Math.Min(x + width, work.X + work.Width) - Math.Max(x, work.X);
             var visibleHeight = Math.Min(y + height, work.Y + work.Height) - Math.Max(y, work.Y);

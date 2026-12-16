@@ -48,11 +48,6 @@
         <Setter Property="Background" Value="Transparent" />
     </Style>
 
-    <Style x:Key="SettingsFlyoutPresenterStyle" TargetType="FlyoutPresenter">
-        <Setter Property="CornerRadius" Value="{StaticResource AppCardCornerRadius}" />
-        <Setter Property="Padding" Value="16" />
-    </Style>
-
     <Style x:Key="SettingsGroupTitleStyle" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="{StaticResource AppUiFontFamily}" />
         <Setter Property="FontSize" Value="{StaticResource AppTitleFontSize}" />
