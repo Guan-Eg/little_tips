@@ -5,6 +5,7 @@
 - 技术栈：.NET 8 + WinUI 3（Windows App SDK 1.6），unpackaged（解压即用）、自包含发布
 - 平台：Windows 10 1903+ / Windows 11（x64）
 - 设计与需求文档：[docs/](docs)
+- 下一版本（v2.0）需求草案与待确认清单：[docs/08-下一版本需求草案.md](docs/08-下一版本需求草案.md)
 
 ## 当前进度
 
