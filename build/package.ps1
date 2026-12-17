@@ -19,7 +19,11 @@ $required = @(
     'resources.pri',
     'Microsoft.ui.xaml.dll',
     'Microsoft.WindowsAppRuntime.Bootstrap.dll',
-    'Assets/builtin-scenarios.json'
+    'Assets/builtin-scenarios.json',
+    'Assets/templates/import-template.csv',
+    'Assets/templates/import-template.xlsx',
+    'Assets/templates/import-template-array.json',
+    'Assets/templates/import-template-scenario.json'
 )
 
 foreach ($relative in $required) {

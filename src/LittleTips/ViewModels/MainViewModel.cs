@@ -130,9 +130,10 @@ public sealed partial class MainViewModel : ObservableObject
             ?? _settings.Current.State.LastScenarioId;
 
         Scenarios.Clear();
+        var scenarioFontSize = AppearanceMetrics.For(_settings.Current.Appearance.FontScale).Scenario;
         foreach (var scenario in _scenarios.Scenarios.OrderBy(s => s.Order))
         {
-            Scenarios.Add(new ScenarioItemViewModel(scenario, SelectScenario));
+            Scenarios.Add(new ScenarioItemViewModel(scenario, SelectScenario) { FontSize = scenarioFontSize });
         }
 
         var target = Scenarios.FirstOrDefault(v => v.Id == targetId) ?? Scenarios.FirstOrDefault();
@@ -166,6 +167,75 @@ public sealed partial class MainViewModel : ObservableObject
 
     public string? ValidateScenarioName(string name) =>
         _scenarios.ValidateName(name, null, out var error) ? null : error;
+
+    /// <summary>重命名场景/新建场景的名称校验（可排除自身）。</summary>
+    public string? ValidateScenarioNameFor(string name, Scenario? exclude) =>
+        _scenarios.ValidateName(name, exclude, out var error) ? null : error;
+
+    public string? RenameScenario(Scenario scenario, string name)
+    {
+        if (!_scenarios.ValidateName(name, scenario, out var error)) return error;
+
+        var trimmed = name.Trim();
+        _scenarios.RenameScenario(scenario, trimmed);
+        RefreshScenarios(scenario.Id);
+        ShowNotice(NoticeKind.Success, $"已重命名场景：{trimmed}");
+        return null;
+    }
+
+    public string? DeleteScenario(Scenario scenario)
+    {
+        if (_scenarios.Scenarios.Count <= 1) return "至少保留一个场景";
+
+        var name = scenario.Name;
+        if (!_scenarios.DeleteScenario(scenario)) return "至少保留一个场景";
+
+        RefreshScenarios();
+        ShowNotice(NoticeKind.Informational, $"已删除场景：{name}");
+        return null;
+    }
+
+    public void MoveScenario(Scenario scenario, int delta)
+    {
+        _scenarios.MoveScenario(scenario, delta);
+        RefreshScenarios(scenario.Id);
+    }
+
+    public void RestoreBuiltIn()
+    {
+        _scenarios.RestoreBuiltIn();
+        RefreshScenarios();
+        ShowNotice(NoticeKind.Success, "已恢复内置场景及缺失条目");
+    }
+
+    /// <summary>把解析预览写入目标场景（当前场景或新建场景），返回结果；失败返回错误文本。</summary>
+    public ImportApplyResult ApplyImport(ImportPreview preview, bool useNewScenario, string? newScenarioName)
+    {
+        Scenario? target;
+        if (useNewScenario)
+        {
+            if (!_scenarios.ValidateName(newScenarioName ?? string.Empty, null, out var error))
+                return new ImportApplyResult(error, 0, 0, null);
+
+            target = _scenarios.CreateScenario((newScenarioName ?? string.Empty).Trim());
+        }
+        else
+        {
+            target = CurrentScenario;
+            if (target is null) return new ImportApplyResult("当前没有可用的场景", 0, 0, null);
+        }
+
+        var (added, skipped) = _scenarios.AddItems(target, preview.Items);
+        RefreshScenarios(target.Id);
+        return new ImportApplyResult(null, added, skipped, target);
+    }
+
+    /// <summary>按字号设置刷新场景栏标签字号。</summary>
+    public void ApplyFontScale()
+    {
+        var size = AppearanceMetrics.For(_settings.Current.Appearance.FontScale).Scenario;
+        foreach (var item in Scenarios) item.FontSize = size;
+    }
 
     public string? ValidateItemInput(string name, string command, string? remark) =>
         ValidateItem(name, command);
@@ -351,3 +421,7 @@ public sealed partial class MainViewModel : ObservableObject
         return null;
     }
 }
+
+
+/// <summary>导入写入结果：Error 非空表示未写入。</summary>
+public sealed record ImportApplyResult(string? Error, int Added, int Skipped, Scenario? Target);

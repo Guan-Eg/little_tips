@@ -17,12 +17,14 @@
                 <ColumnDefinition Width="3*" />
             </Grid.ColumnDefinitions>
             <TextBlock
+                x:Name="NameHeader"
                 Text="功能名称"
                 VerticalAlignment="Center"
                 FontFamily="{StaticResource AppUiFontFamily}"
                 FontSize="{StaticResource AppHeaderFontSize}"
                 Foreground="{ThemeResource AppTextSecondaryBrush}" />
             <TextBlock
+                x:Name="CommandHeader"
                 Grid.Column="1"
                 Text="快捷指令"
                 VerticalAlignment="Center"
@@ -39,7 +41,8 @@
             ItemContainerStyle="{StaticResource TipRowContainerStyle}"
             SelectionMode="None"
             IsItemClickEnabled="True"
-            ItemClick="OnItemClick">
+            ItemClick="OnItemClick"
+            ContainerContentChanging="OnContainerContentChanging">
 
             <ListView.ItemTemplate>
                 <DataTemplate x:DataType="models:TipItem">
@@ -69,6 +72,7 @@
                             Opacity="{x:Bind IsCopyFlash, Mode=OneWay, Converter={StaticResource BoolToOpacityConverter}, ConverterParameter=0.18}" />
 
                         <TextBlock
+                            x:Name="NameText"
                             VerticalAlignment="Center"
                             MaxLines="1"
                             TextTrimming="CharacterEllipsis"
@@ -79,6 +83,7 @@
                             AutomationProperties.Name="{x:Bind Name}" />
 
                         <TextBlock
+                            x:Name="CommandText"
                             Grid.Column="1"
                             VerticalAlignment="Center"
                             MaxLines="1"
@@ -95,7 +100,8 @@
         <controls:EmptyState
             Grid.Row="1"
             Visibility="{x:Bind ViewModel.IsEmpty, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
-            AddRequested="OnAddRequested" />
+            AddRequested="OnAddRequested"
+            ImportRequested="OnImportRequested" />
     </Grid>
 
 </UserControl>

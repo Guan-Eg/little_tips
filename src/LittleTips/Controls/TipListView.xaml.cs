@@ -11,6 +11,7 @@ public sealed partial class TipListView : UserControl
     private const double LoadMoreThreshold = 80;
 
     private ScrollViewer? _scrollViewer;
+    private double _rowFontSize = 13;
 
     public TipListView(MainViewModel viewModel)
     {
@@ -25,6 +26,9 @@ public sealed partial class TipListView : UserControl
 
     /// <summary>用户点击空状态中的「手动新增」。</summary>
     public event EventHandler? AddRequested;
+
+    /// <summary>空状态中点击「导入 Excel/CSV/JSON」。</summary>
+    public event EventHandler? ImportRequested;
 
     public event EventHandler<TipItem>? EditRequested;
 
@@ -74,6 +78,34 @@ public sealed partial class TipListView : UserControl
     }
 
     private void OnAddRequested(object? sender, EventArgs e) => AddRequested?.Invoke(this, EventArgs.Empty);
+
+    private void OnImportRequested(object? sender, EventArgs e) => ImportRequested?.Invoke(this, EventArgs.Empty);
+
+    /// <summary>应用字号设置：表头与列表行同步缩放。</summary>
+    public void ApplyFontScale(FontMetrics metrics)
+    {
+        _rowFontSize = metrics.Row;
+        NameHeader.FontSize = metrics.Header;
+        CommandHeader.FontSize = metrics.Header;
+
+        for (var i = 0; i < ItemsList.Items.Count; i++)
+        {
+            if (ItemsList.ContainerFromIndex(i) is ListViewItem container) ApplyRowFont(container);
+        }
+    }
+
+    private void OnContainerContentChanging(ListViewBase sender, ContainerContentChangingEventArgs args)
+    {
+        if (args.InRecycleQueue) return;
+        if (args.ItemContainer is ListViewItem container) ApplyRowFont(container);
+    }
+
+    private void ApplyRowFont(ListViewItem container)
+    {
+        if (container.ContentTemplateRoot is not FrameworkElement root) return;
+        if (root.FindName("NameText") is TextBlock nameText) nameText.FontSize = _rowFontSize;
+        if (root.FindName("CommandText") is TextBlock commandText) commandText.FontSize = _rowFontSize;
+    }
 
     private static ScrollViewer? FindScrollViewer(DependencyObject root)
     {

@@ -1,11 +1,12 @@
 using LittleTips.Models;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Media;
 using Color = Windows.UI.Color;
 
 namespace LittleTips.Services;
 
-/// <summary>主题应用：根元素 RequestedTheme + 自绘标题栏按钮配色。</summary>
+/// <summary>主题应用：根元素 RequestedTheme + 自绘标题栏按钮配色 + 自定义文字颜色。</summary>
 public sealed class ThemeService
 {
     public void Apply(FrameworkElement root, ThemeMode mode)
@@ -16,6 +17,77 @@ public sealed class ThemeService
             ThemeMode.Dark => ElementTheme.Dark,
             _ => ElementTheme.Default
         };
+    }
+
+    /// <summary>
+    /// 应用自定义文字颜色（#RRGGBB）；传 null 恢复主题默认文字色。
+    /// 直接改写主题资源字典中的文字画刷颜色，所有引用 AppTextPrimaryBrush / AppTextSecondaryBrush 的元素立即生效。
+    /// </summary>
+    public void ApplyTextColor(string? hex)
+    {
+        if (Application.Current?.Resources is not ResourceDictionary resources) return;
+
+        var useCustom = TryParseHex(hex, out var primary);
+        var secondary = useCustom ? Color.FromArgb(0xB8, primary.R, primary.G, primary.B) : default;
+        var visited = new HashSet<ResourceDictionary>();
+        ApplyWalk(resources, visited, useCustom, primary, secondary);
+    }
+
+    private static void ApplyWalk(
+        ResourceDictionary dictionary,
+        HashSet<ResourceDictionary> visited,
+        bool useCustom,
+        Color primary,
+        Color secondary)
+    {
+        if (!visited.Add(dictionary)) return;
+
+        if (dictionary.ThemeDictionaries is not null)
+        {
+            foreach (var pair in dictionary.ThemeDictionaries)
+            {
+                if (pair.Value is not ResourceDictionary themeDictionary) continue;
+                var dark = string.Equals(pair.Key?.ToString(), "Dark", StringComparison.OrdinalIgnoreCase);
+
+                if (themeDictionary.TryGetValue("AppTextPrimaryBrush", out var p) && p is SolidColorBrush primaryBrush)
+                {
+                    primaryBrush.Color = useCustom
+                        ? primary
+                        : dark ? Color.FromArgb(255, 242, 242, 242) : Color.FromArgb(255, 27, 27, 27);
+                }
+
+                if (themeDictionary.TryGetValue("AppTextSecondaryBrush", out var s) && s is SolidColorBrush secondaryBrush)
+                {
+                    secondaryBrush.Color = useCustom
+                        ? secondary
+                        : dark ? Color.FromArgb(255, 168, 168, 168) : Color.FromArgb(255, 107, 107, 107);
+                }
+            }
+        }
+
+        foreach (var merged in dictionary.MergedDictionaries)
+        {
+            if (merged is not null) ApplyWalk(merged, visited, useCustom, primary, secondary);
+        }
+    }
+
+    private static bool TryParseHex(string? hex, out Color color)
+    {
+        color = default;
+        if (string.IsNullOrWhiteSpace(hex)) return false;
+
+        var text = hex.Trim();
+        if (text.Length != 7 || text[0] != '#') return false;
+
+        if (!byte.TryParse(text.AsSpan(1, 2), System.Globalization.NumberStyles.HexNumber, null, out var r) ||
+            !byte.TryParse(text.AsSpan(3, 2), System.Globalization.NumberStyles.HexNumber, null, out var g) ||
+            !byte.TryParse(text.AsSpan(5, 2), System.Globalization.NumberStyles.HexNumber, null, out var b))
+        {
+            return false;
+        }
+
+        color = Color.FromArgb(255, r, g, b);
+        return true;
     }
 
     /// <summary>系统标题栏按钮不会自动跟随主题，需手动设置颜色。</summary>

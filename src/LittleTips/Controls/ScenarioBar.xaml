@@ -29,9 +29,19 @@
                     <DataTemplate x:DataType="vm:ScenarioItemViewModel">
                         <Button
                             Style="{StaticResource ScenarioTabButtonStyle}"
+                            FontSize="{x:Bind FontSize, Mode=OneWay}"
                             Command="{x:Bind SelectCommand}"
                             AutomationProperties.Name="{x:Bind Name}"
                             ToolTipService.ToolTip="{x:Bind Name}">
+                            <Button.ContextFlyout>
+                                <MenuFlyout>
+                                    <MenuFlyoutItem Text="重命名" Click="OnRenameScenarioClick" />
+                                    <MenuFlyoutItem Text="左移" Click="OnMoveLeftScenarioClick" />
+                                    <MenuFlyoutItem Text="右移" Click="OnMoveRightScenarioClick" />
+                                    <MenuFlyoutSeparator />
+                                    <MenuFlyoutItem Text="删除" Click="OnDeleteScenarioClick" />
+                                </MenuFlyout>
+                            </Button.ContextFlyout>
                             <StackPanel>
                                 <TextBlock
                                     Text="{x:Bind Name, Mode=OneWay}"

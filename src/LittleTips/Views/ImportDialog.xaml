@@ -1,0 +1,61 @@
+<ContentDialog
+    x:Class="LittleTips.Views.ImportDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="导入条目"
+    PrimaryButtonText="导入"
+    CloseButtonText="取消"
+    DefaultButton="Primary">
+
+    <StackPanel Width="420" Spacing="10">
+        <TextBlock
+            x:Name="FileText"
+            Style="{StaticResource SettingsHintStyle}" />
+
+        <TextBlock
+            x:Name="SummaryText"
+            TextWrapping="Wrap"
+            FontWeight="SemiBold" />
+
+        <ScrollViewer
+            x:Name="IssuesScroll"
+            MaxHeight="132"
+            Visibility="Collapsed"
+            VerticalScrollBarVisibility="Auto">
+            <TextBlock
+                x:Name="IssuesText"
+                Style="{StaticResource SettingsHintStyle}"
+                Foreground="{ThemeResource AppWarningBrush}" />
+        </ScrollViewer>
+
+        <TextBlock
+            Margin="0,4,0,0"
+            Text="导入到"
+            FontWeight="SemiBold" />
+
+        <RadioButton
+            x:Name="CurrentRadio"
+            GroupName="ImportTarget"
+            Checked="OnTargetChanged" />
+
+        <RadioButton
+            x:Name="NewRadio"
+            GroupName="ImportTarget"
+            Content="新建场景"
+            Checked="OnTargetChanged" />
+
+        <TextBox
+            x:Name="NewNameBox"
+            Header="新场景名称"
+            MaxLength="30"
+            PlaceholderText="例如：团队规范"
+            IsEnabled="False" />
+
+        <TextBlock
+            x:Name="ErrorText"
+            TextWrapping="Wrap"
+            Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+            Visibility="Collapsed" />
+    </StackPanel>
+
+</ContentDialog>

@@ -12,6 +12,7 @@ internal static class NativeMethods
 
     public const uint WM_ERASEBKGND = 0x0014;
     public const uint WM_DWMCOMPOSITIONCHANGED = 0x031E;
+    public const uint WM_HOTKEY = 0x0312;
 
     private const uint DWM_BB_ENABLE = 0x00000001;
     private const uint DWM_BB_BLURREGION = 0x00000002;
@@ -133,6 +134,12 @@ internal static class NativeMethods
     {
         if (handle != IntPtr.Zero) DeleteObject(handle);
     }
+
+    [DllImport("user32.dll", SetLastError = true)]
+    public static extern bool RegisterHotKey(IntPtr hWnd, int id, uint fsModifiers, uint vk);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    public static extern bool UnregisterHotKey(IntPtr hWnd, int id);
 
     /// <summary>再次声明置顶，用于被其他置顶窗口抢占后兜底。</summary>
     public static void ReassertTopmost(IntPtr hwnd) =>

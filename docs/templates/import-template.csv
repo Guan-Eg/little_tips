@@ -1,0 +1,5 @@
+﻿功能名称,快捷指令,备注
+撤销最近一次提交（保留改动）,git reset --soft HEAD~1,只回退提交记录，工作区改动保留在暂存区
+查看简洁提交图,git log --oneline --graph --decorate --all,
+暂存指定文件,git add src/Services/ImportService.cs,支持多个路径依次列出
+批量删除已合并分支,"git branch --merged main | grep -v ""\*\|main"" | xargs -r git branch -d",含管道符与引号，需整体包裹

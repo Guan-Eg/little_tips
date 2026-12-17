@@ -26,6 +26,14 @@ public sealed partial class ScenarioItemViewModel : ObservableObject
     [ObservableProperty]
     private bool _isSelected;
 
+    private double _fontSize = 13;
+
+    public double FontSize
+    {
+        get => _fontSize;
+        set => SetProperty(ref _fontSize, value);
+    }
+
     [RelayCommand]
     private void Select() => _select(this);
 }

@@ -16,6 +16,19 @@ public sealed partial class ScenarioNameDialog : ContentDialog
 
     public string ResultName { get; private set; } = string.Empty;
 
+    /// <summary>配置对话框文案与初始值（新建 / 重命名复用）。</summary>
+    public void Configure(string title, string primaryButtonText, string initialName)
+    {
+        Title = title;
+        PrimaryButtonText = primaryButtonText;
+        NameBox.Text = initialName;
+        Loaded += (_, _) =>
+        {
+            NameBox.Focus(FocusState.Programmatic);
+            NameBox.SelectAll();
+        };
+    }
+
     private void OnPrimaryButtonClick(ContentDialog sender, ContentDialogButtonClickEventArgs args)
     {
         var error = Validate?.Invoke(NameBox.Text);

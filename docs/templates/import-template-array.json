@@ -1,0 +1,16 @@
+[
+  {
+    "功能名称": "查看容器日志（最后 200 行）",
+    "快捷指令": "docker logs -f --tail=200 <容器名>",
+    "备注": "持续跟踪输出，Ctrl+C 退出"
+  },
+  {
+    "name": "进入容器 Shell",
+    "command": "docker exec -it <容器名> sh",
+    "remark": "镜像无 bash 时用 sh"
+  },
+  {
+    "功能名称": "清理悬空镜像",
+    "快捷指令": "docker image prune -f"
+  }
+]

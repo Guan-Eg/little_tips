@@ -12,6 +12,7 @@ using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Media.Imaging;
 using Microsoft.UI.Xaml.Media.Animation;
 using Windows.Storage;
+using Windows.Storage.Pickers;
 using WinRT.Interop;
 
 namespace LittleTips;
@@ -20,13 +21,16 @@ public sealed partial class MainWindow : Window
 {
     private readonly ISettingsService _settings;
     private readonly Logger _logger;
+    private readonly IImportService _import;
     private readonly ThemeService _themeService = new();
     private readonly BackdropService _backdropService = new();
     private readonly AppWindow _appWindow;
     private readonly AppWindowService _appWindowService;
+    private readonly HotkeyService _hotkey;
     private readonly ScenarioBar _scenarioBar;
     private readonly TipListView _tipListView;
     private readonly TrayService _tray;
+    private readonly IntPtr _hwnd;
 
     private SettingsWindow? _settingsWindow;
     private string? _loadedBackgroundPath;
@@ -35,6 +39,8 @@ public sealed partial class MainWindow : Window
     private bool _appliedHasImage;
     private bool _appliedTransparent;
     private bool? _appliedAlwaysOnTop;
+    private bool _applyingHotkey;
+    private (List<string> Modifiers, string Key)? _lastHotkey;
     private Storyboard? _toastStoryboard;
     private int _toastVersion;
 
@@ -43,20 +49,26 @@ public sealed partial class MainWindow : Window
         ISettingsService settings,
         IScenarioService scenarios,
         ClipboardService clipboard,
-        Logger logger)
+        Logger logger,
+        IAutoStartService autoStart,
+        IImportService importService)
     {
         _settings = settings;
         _logger = logger;
+        _import = importService;
 
         ViewModel = new MainViewModel(scenarios, settings, clipboard, DispatcherQueue);
-        SettingsViewModel = new SettingsViewModel(paths, settings, _backdropService, logger);
+        SettingsViewModel = new SettingsViewModel(paths, settings, _backdropService, logger, autoStart);
+        SettingsViewModel.ImportRequested += async (_, kind) => await StartImportAsync(kind);
+        SettingsViewModel.RestoreBuiltInRequested += (_, _) => ViewModel.RestoreBuiltIn();
 
         InitializeComponent();
 
-        var hwnd = WindowNative.GetWindowHandle(this);
-        var windowId = Win32Interop.GetWindowIdFromWindow(hwnd);
+        _hwnd = WindowNative.GetWindowHandle(this);
+        var windowId = Win32Interop.GetWindowIdFromWindow(_hwnd);
         _appWindow = AppWindow.GetFromWindowId(windowId);
-        _appWindowService = new AppWindowService(_appWindow, windowId, hwnd);
+        _appWindowService = new AppWindowService(_appWindow, windowId, _hwnd);
+        _hotkey = new HotkeyService(_hwnd, ToggleWindow, logger);
 
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(TitleBarDragArea);
@@ -66,12 +78,16 @@ public sealed partial class MainWindow : Window
 
         _scenarioBar = new ScenarioBar(ViewModel);
         _scenarioBar.CreateScenarioRequested += OnCreateScenarioRequested;
+        _scenarioBar.RenameScenarioRequested += OnRenameScenarioRequested;
+        _scenarioBar.DeleteScenarioRequested += OnDeleteScenarioRequested;
+        _scenarioBar.MoveScenarioRequested += OnMoveScenarioRequested;
         ScenarioBarHost.Children.Add(_scenarioBar);
 
         _tipListView = new TipListView(ViewModel);
         _tipListView.AddRequested += OnAddItemRequested;
         _tipListView.EditRequested += OnEditItemRequested;
         _tipListView.DeleteRequested += OnDeleteItemRequested;
+        _tipListView.ImportRequested += async (_, _) => await StartImportAsync("excel");
         TipListHost.Children.Add(_tipListView);
 
         ViewModel.PropertyChanged += OnViewModelPropertyChanged;
@@ -84,6 +100,7 @@ public sealed partial class MainWindow : Window
         _tray = new TrayService(logger, ToggleWindow, OpenSettings, ExitApplication);
 
         ApplyAppearance();
+        ApplyHotkey();
     }
 
     public MainViewModel ViewModel { get; }
@@ -165,6 +182,56 @@ public sealed partial class MainWindow : Window
         PinButton.IsChecked = alwaysOnTop;
         UpdateWindowBorder();
         UpdateTitleBarColors();
+
+        // 字号与文字颜色
+        var metrics = AppearanceMetrics.For(appearance.FontScale);
+        AppTitleText.FontSize = metrics.Title;
+        StatusText.FontSize = metrics.Status;
+        ToastText.FontSize = metrics.Row;
+        ViewModel.ApplyFontScale();
+        _tipListView?.ApplyFontScale(metrics);
+        _themeService.ApplyTextColor(appearance.TextColor);
+    }
+
+    private void ApplyHotkey()
+    {
+        if (_applyingHotkey) return;
+
+        _applyingHotkey = true;
+        try
+        {
+            var config = _settings.Current.Hotkey;
+            if (!config.Enabled)
+            {
+                _hotkey.Unregister();
+                SettingsViewModel.HotkeyError = null;
+                return;
+            }
+
+            if (_hotkey.Register(config.Modifiers, config.Key, out var error))
+            {
+                _lastHotkey = (config.Modifiers.ToList(), config.Key);
+                SettingsViewModel.HotkeyError = null;
+                return;
+            }
+
+            // 注册失败：如果之前有可用组合键则回滚，避免用户设置被无效组合键覆盖
+            if (_lastHotkey is { } last &&
+                !(last.Modifiers.SequenceEqual(config.Modifiers, StringComparer.OrdinalIgnoreCase) &&
+                  string.Equals(last.Key, config.Key, StringComparison.OrdinalIgnoreCase)))
+            {
+                config.Modifiers = last.Modifiers.ToList();
+                config.Key = last.Key;
+                _hotkey.Register(config.Modifiers, config.Key, out _);
+                _settings.RequestSave();
+            }
+
+            SettingsViewModel.HotkeyError = error;
+        }
+        finally
+        {
+            _applyingHotkey = false;
+        }
     }
 
     private void UpdateWindowBorder()
@@ -225,6 +292,7 @@ public sealed partial class MainWindow : Window
     private void OnSettingsChanged(object? sender, AppSettings settings)
     {
         ApplyAppearance();
+        ApplyHotkey();
         ViewModel.RefreshPaging();
     }
 
@@ -366,6 +434,161 @@ public sealed partial class MainWindow : Window
         }
     }
 
+    private async void OnRenameScenarioRequested(object? sender, Scenario scenario)
+    {
+        try
+        {
+            var dialog = new ScenarioNameDialog
+            {
+                XamlRoot = Content.XamlRoot,
+                Validate = name => ViewModel.ValidateScenarioNameFor(name, scenario)
+            };
+            dialog.Configure("重命名场景", "保存", scenario.Name);
+
+            if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
+
+            var error = ViewModel.RenameScenario(scenario, dialog.ResultName);
+            if (error is not null) ViewModel.ShowNotice(NoticeKind.Warning, error);
+        }
+        catch (Exception ex)
+        {
+            _logger.Error("UI", "重命名场景对话框异常", ex);
+        }
+    }
+
+    private async void OnDeleteScenarioRequested(object? sender, Scenario scenario)
+    {
+        try
+        {
+            if (ViewModel.Scenarios.Count <= 1)
+            {
+                ViewModel.ShowNotice(NoticeKind.Warning, "至少保留一个场景");
+                return;
+            }
+
+            var hint = scenario.IsBuiltIn ? "\n内置场景删除后可在设置中通过「恢复内置场景」找回。" : string.Empty;
+            var dialog = new ContentDialog
+            {
+                XamlRoot = Content.XamlRoot,
+                Title = "删除场景",
+                Content = $"确定删除场景「{scenario.Name}」及其 {scenario.Items.Count} 条条目吗？{hint}",
+                PrimaryButtonText = "删除",
+                CloseButtonText = "取消",
+                DefaultButton = ContentDialogButton.Close
+            };
+
+            if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
+
+            var error = ViewModel.DeleteScenario(scenario);
+            if (error is not null) ViewModel.ShowNotice(NoticeKind.Warning, error);
+        }
+        catch (Exception ex)
+        {
+            _logger.Error("UI", "删除场景对话框异常", ex);
+        }
+    }
+
+    private void OnMoveScenarioRequested(object? sender, (Scenario Scenario, int Delta) e) =>
+        ViewModel.MoveScenario(e.Scenario, e.Delta);
+
+    private async Task StartImportAsync(string kind)
+    {
+        try
+        {
+            if (!_appWindow.IsVisible) ShowWindow();
+            Activate();
+
+            var picker = new FileOpenPicker();
+            InitializeWithWindow.Initialize(picker, _hwnd);
+
+            if (string.Equals(kind, "json", StringComparison.OrdinalIgnoreCase))
+            {
+                picker.FileTypeFilter.Add(".json");
+            }
+            else
+            {
+                picker.FileTypeFilter.Add(".xlsx");
+                picker.FileTypeFilter.Add(".xls");
+                picker.FileTypeFilter.Add(".csv");
+            }
+
+            var file = await picker.PickSingleFileAsync();
+            if (file is null) return;
+
+            await ImportFileAsync(file.Path);
+        }
+        catch (Exception ex)
+        {
+            _logger.Error("Import", "打开导入文件选择器失败", ex);
+            ViewModel.ShowNotice(NoticeKind.Error, $"打开文件选择器失败：{ex.Message}");
+        }
+    }
+
+    private async Task ImportFileAsync(string path)
+    {
+        ImportPreview preview;
+        try
+        {
+            preview = _import.Parse(path);
+        }
+        catch (ImportException ex)
+        {
+            _logger.Warn("Import", $"导入失败 {ex.Code}：{ex.Message}");
+            await ShowImportErrorAsync(ex.Message);
+            return;
+        }
+        catch (Exception ex)
+        {
+            _logger.Error("Import", "导入解析异常", ex);
+            await ShowImportErrorAsync($"导入失败：{ex.Message}");
+            return;
+        }
+
+        if (!_appWindow.IsVisible) ShowWindow();
+        Activate();
+
+        await Task.Yield();
+
+        var dialog = new ImportDialog { XamlRoot = Content.XamlRoot };
+        dialog.Initialize(preview, ViewModel.CurrentScenarioName, name => ViewModel.ValidateScenarioNameFor(name, null));
+        if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
+
+        var result = ViewModel.ApplyImport(preview, dialog.UseNewScenario, dialog.NewScenarioName);
+        if (result.Error is not null)
+        {
+            ViewModel.ShowNotice(NoticeKind.Warning, result.Error);
+            return;
+        }
+
+        _logger.Info("Import", $"file={Path.GetFileName(path)} added={result.Added} skipped={result.Skipped} failed={preview.FailedRows}");
+        var message = $"导入完成：新增 {result.Added}，跳过重复 {result.Skipped}，失败 {preview.FailedRows}";
+        ViewModel.ShowNotice(result.Added > 0 ? NoticeKind.Success : NoticeKind.Warning, message);
+    }
+
+    private async Task ShowImportErrorAsync(string message)
+    {
+        try
+        {
+            if (!_appWindow.IsVisible) ShowWindow();
+            Activate();
+            await Task.Yield();
+
+            var dialog = new ContentDialog
+            {
+                XamlRoot = Content.XamlRoot,
+                Title = "导入失败",
+                Content = message,
+                CloseButtonText = "知道了"
+            };
+            await dialog.ShowAsync();
+        }
+        catch (Exception ex)
+        {
+            _logger.Error("Import", "显示导入错误对话框失败", ex);
+            ViewModel.ShowNotice(NoticeKind.Error, message);
+        }
+    }
+
     private async void OnAddItemRequested(object? sender, EventArgs e) => await ShowItemDialogAsync(null);
 
     private async void OnEditItemRequested(object? sender, TipItem item) => await ShowItemDialogAsync(item);
@@ -419,6 +642,7 @@ public sealed partial class MainWindow : Window
 
     private void OnClosed(object sender, WindowEventArgs args)
     {
+        _hotkey.Dispose();
         _settingsWindow?.Close();
         _tray.Dispose();
 

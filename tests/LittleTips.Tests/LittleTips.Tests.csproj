@@ -15,6 +15,12 @@
     <PackageReference Include="xunit" Version="2.*" />
     <PackageReference Include="xunit.runner.visualstudio" Version="2.*" />
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.*" />
+    <PackageReference Include="ExcelDataReader" Version="3.7.0" />
+    <PackageReference Include="System.Text.Encoding.CodePages" Version="8.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="..\..\docs\templates\**\*" Link="templates\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <!-- 服务层与模型不依赖 WinUI，直接编译源码以便 dotnet test 运行 -->
@@ -27,6 +33,9 @@
     <Compile Include="..\..\src\LittleTips\Services\Logger.cs" LinkBase="Services" />
     <Compile Include="..\..\src\LittleTips\Services\PathService.cs" LinkBase="Services" />
     <Compile Include="..\..\src\LittleTips\Services\ScenarioService.cs" LinkBase="Services" />
+    <Compile Include="..\..\src\LittleTips\Services\ImportService.cs" LinkBase="Services" />
+    <Compile Include="..\..\src\LittleTips\Services\HotkeyService.cs" LinkBase="Services" />
+    <Compile Include="..\..\src\LittleTips\Interop\NativeMethods.cs" LinkBase="Interop" />
     <Compile Include="..\..\src\LittleTips\Services\SettingsService.cs" LinkBase="Services" />
   </ItemGroup>
 

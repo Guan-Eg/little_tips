@@ -52,7 +52,11 @@ public sealed class AppearanceSettings
     /// <summary>背景遮罩强度 0 ~ 0.9，保留字段兼容旧配置。</summary>
     public double MaskOpacity { get; set; } = DefaultMaskOpacity;
 
+    /// <summary>列表字号：小 / 中 / 大。</summary>
     public FontScale FontScale { get; set; } = FontScale.Medium;
+
+    /// <summary>自定义文字颜色（#RRGGBB）；null 表示跟随当前主题。</summary>
+    public string? TextColor { get; set; }
 
     public void Normalize()
     {
@@ -63,6 +67,16 @@ public sealed class AppearanceSettings
         if (MaskOpacity > 0.9) MaskOpacity = 0.9;
 
         if (string.IsNullOrWhiteSpace(BackgroundImagePath)) BackgroundImagePath = null;
+
+        if (!Enum.IsDefined(typeof(FontScale), FontScale)) FontScale = FontScale.Medium;
+
+        if (string.IsNullOrWhiteSpace(TextColor)) TextColor = null;
+        else
+        {
+            var hex = TextColor.Trim().ToUpperInvariant();
+            if (hex.Length == 7 && hex[0] == '#' && hex.Skip(1).All(Uri.IsHexDigit)) TextColor = hex;
+            else TextColor = null;
+        }
     }
 }
 

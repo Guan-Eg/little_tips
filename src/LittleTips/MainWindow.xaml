@@ -41,6 +41,7 @@
                                 FontSize="16"
                                 Foreground="{ThemeResource AppAccentBrush}" />
                             <TextBlock
+                                x:Name="AppTitleText"
                                 Text="快捷提示"
                                 FontFamily="{StaticResource AppUiFontFamily}"
                                 FontSize="{StaticResource AppTitleFontSize}"
@@ -84,6 +85,7 @@
                     </Grid.ColumnDefinitions>
 
                     <TextBlock
+                        x:Name="StatusText"
                         VerticalAlignment="Center"
                         Text="{x:Bind ViewModel.StatusText, Mode=OneWay}"
                         FontFamily="{StaticResource AppUiFontFamily}"

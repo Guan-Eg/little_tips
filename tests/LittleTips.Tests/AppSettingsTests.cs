@@ -57,6 +57,25 @@ public class AppSettingsTests
     }
 
     [Fact]
+    public void Normalize_FontScaleAndTextColor()
+    {
+        var settings = new AppSettings();
+        settings.Appearance.FontScale = (FontScale)99;
+        settings.Appearance.TextColor = "  #a1b2c3 ";
+        settings.Normalize();
+        Assert.Equal(FontScale.Medium, settings.Appearance.FontScale);
+        Assert.Equal("#A1B2C3", settings.Appearance.TextColor);
+
+        settings.Appearance.TextColor = "red";
+        settings.Normalize();
+        Assert.Null(settings.Appearance.TextColor);
+
+        settings.Appearance.TextColor = "   ";
+        settings.Normalize();
+        Assert.Null(settings.Appearance.TextColor);
+    }
+
+    [Fact]
     public void JsonRoundTrip_WritesCamelCaseAndEnumNames()
     {
         var settings = new AppSettings();

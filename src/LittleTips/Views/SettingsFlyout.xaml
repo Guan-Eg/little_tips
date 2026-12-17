@@ -29,6 +29,31 @@
                 Text="当前系统不支持该材质，已回退纯色"
                 Visibility="{x:Bind ViewModel.IsBackdropUnsupported, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
 
+            <ComboBox
+                Header="列表字号"
+                HorizontalAlignment="Stretch"
+                ItemsSource="{x:Bind ViewModel.FontScaleOptions}"
+                DisplayMemberPath="Display"
+                SelectedItem="{x:Bind ViewModel.SelectedFontScale, Mode=TwoWay}" />
+
+            <ToggleSwitch
+                Header="自定义文字颜色"
+                IsOn="{x:Bind ViewModel.UseCustomTextColor, Mode=TwoWay}" />
+
+            <ColorPicker
+                x:Name="TextColorPicker"
+                HorizontalAlignment="Left"
+                IsAlphaEnabled="False"
+                IsAlphaSliderVisible="False"
+                IsAlphaTextInputVisible="False"
+                IsMoreButtonVisible="False"
+                ColorChanged="OnTextColorChanged"
+                Visibility="{x:Bind ViewModel.UseCustomTextColor, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+
+            <TextBlock
+                Style="{StaticResource SettingsHintStyle}"
+                Text="关闭自定义颜色时自动跟随浅色 / 深色主题" />
+
             <Slider
                 Header="整体不透明度"
                 Minimum="0.3"
@@ -78,10 +103,59 @@
 
             <TextBlock
                 Margin="0,8,0,0"
+                Text="系统"
+                Style="{StaticResource SettingsGroupTitleStyle}" />
+
+            <ToggleSwitch Header="开机自启" IsOn="{x:Bind ViewModel.AutoStart, Mode=TwoWay}" />
+
+            <ToggleSwitch Header="启用全局快捷键（显示/隐藏窗口）" IsOn="{x:Bind ViewModel.HotkeyEnabled, Mode=TwoWay}" />
+
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBox
+                    Header="快捷键"
+                    Width="210"
+                    IsReadOnly="True"
+                    Text="{x:Bind ViewModel.HotkeyDisplay, Mode=OneWay}" />
+                <Button
+                    Content="录制"
+                    VerticalAlignment="Bottom"
+                    Click="OnRecordHotkeyClick" />
+            </StackPanel>
+
+            <TextBlock
+                Style="{StaticResource SettingsHintStyle}"
+                Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+                Text="{x:Bind ViewModel.HotkeyError, Mode=OneWay}"
+                Visibility="{x:Bind ViewModel.HasHotkeyError, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+
+            <TextBlock
+                Style="{StaticResource SettingsHintStyle}"
+                Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+                Text="{x:Bind ViewModel.SystemMessage, Mode=OneWay}"
+                Visibility="{x:Bind ViewModel.HasSystemMessage, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+
+            <TextBlock
+                Margin="0,8,0,0"
                 Text="数据"
                 Style="{StaticResource SettingsGroupTitleStyle}" />
 
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button Content="导入 Excel/CSV" Click="OnImportExcelClick" />
+                <Button Content="导入 JSON" Click="OnImportJsonClick" />
+            </StackPanel>
+
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button Content="打开模板目录" Click="OnOpenTemplatesClick" />
+                <Button Content="恢复内置场景" Click="OnRestoreBuiltInClick" />
+            </StackPanel>
+
             <Button Content="打开数据目录" Click="OnOpenDataDirectoryClick" />
+
+            <TextBlock
+                Style="{StaticResource SettingsHintStyle}"
+                Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+                Text="{x:Bind ViewModel.DataMessage, Mode=OneWay}"
+                Visibility="{x:Bind ViewModel.HasDataMessage, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
 
             <TextBlock
                 Style="{StaticResource SettingsHintStyle}"

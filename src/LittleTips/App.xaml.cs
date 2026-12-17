@@ -6,6 +6,7 @@ namespace LittleTips;
 public partial class App : Application
 {
     private MainWindow? _window;
+    private SingleInstanceService? _singleInstance;
 
     public App() => InitializeComponent();
 
@@ -17,6 +18,15 @@ public partial class App : Application
 
     protected override void OnLaunched(LaunchActivatedEventArgs args)
     {
+        _singleInstance = new SingleInstanceService();
+        if (!_singleInstance.IsFirstInstance)
+        {
+            // 已有实例在运行：通知其显示窗口后直接退出
+            SingleInstanceService.SignalExistingInstance();
+            Terminate();
+            return;
+        }
+
         var paths = new PathService();
         paths.EnsureDirectories();
 
@@ -27,6 +37,17 @@ public partial class App : Application
         var settings = new SettingsService(paths, logger);
         settings.Load();
 
+        // 开机自启：以设置为准写回当前 exe 路径（移动程序目录后自动自愈），并把开关同步为真实注册表状态
+        var autoStart = new AutoStartService(logger);
+        var desiredAutoStart = settings.Current.Behavior.AutoStart;
+        var autoStartApplied = desiredAutoStart ? autoStart.Enable(out _) : autoStart.Disable(out _);
+        var enabledNow = autoStartApplied && autoStart.IsEnabled();
+        if (settings.Current.Behavior.AutoStart != enabledNow)
+        {
+            settings.Current.Behavior.AutoStart = enabledNow;
+            settings.SaveNow();
+        }
+
         var scenarios = new ScenarioService(
             paths,
             logger,
@@ -34,10 +55,15 @@ public partial class App : Application
         scenarios.Load();
 
         var clipboard = new ClipboardService(logger);
+        var importService = new ImportService();
 
         logger.Info("App", "启动完成");
 
-        _window = new MainWindow(paths, settings, scenarios, clipboard, logger);
+        _window = new MainWindow(paths, settings, scenarios, clipboard, logger, autoStart, importService);
         _window.Activate();
+
+        _singleInstance.ActivationRequested += () =>
+            _window?.DispatcherQueue.TryEnqueue(() => _window?.ShowWindow());
+        _singleInstance.StartListening();
     }
 }
