@@ -21,12 +21,14 @@ public sealed partial class ItemEditDialog : ContentDialog
 
     public string? ItemRemark => string.IsNullOrWhiteSpace(RemarkBox.Text) ? null : RemarkBox.Text;
 
-    public void Load(TipItem? item)
+    public void Load(TipItem? item, string? scenarioName = null)
     {
-        Title = item is null ? "新增条目" : "编辑条目";
+        var action = item is null ? "新增条目" : "编辑条目";
+        Title = string.IsNullOrWhiteSpace(scenarioName) ? action : $"{action} · {scenarioName}";
         NameBox.Text = item?.Name ?? string.Empty;
         CommandBox.Text = item?.Command ?? string.Empty;
         RemarkBox.Text = item?.Remark ?? string.Empty;
+        ErrorText.Visibility = Visibility.Collapsed;
     }
 
     private void OnPrimaryButtonClick(ContentDialog sender, ContentDialogButtonClickEventArgs args)

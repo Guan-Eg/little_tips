@@ -602,7 +602,7 @@ public sealed partial class MainWindow : Window
                 XamlRoot = Content.XamlRoot,
                 Validate = ViewModel.ValidateItemInput
             };
-            dialog.Load(item);
+            dialog.Load(item, ViewModel.CurrentScenarioName);
 
             if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
 

@@ -48,6 +48,29 @@
         <Setter Property="Background" Value="Transparent" />
     </Style>
 
+    <!-- 列表表头「新增」按钮：轻量无边框，强调色文字 -->
+    <Style x:Key="ListHeaderActionButtonStyle" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="8,4" />
+        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="FontFamily" Value="{StaticResource AppUiFontFamily}" />
+        <Setter Property="FontSize" Value="{StaticResource AppHeaderFontSize}" />
+        <Setter Property="Foreground" Value="{ThemeResource AppAccentBrush}" />
+    </Style>
+
+    <!-- 列表行内编辑 / 删除小图标按钮 -->
+    <Style x:Key="RowActionButtonStyle" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Width" Value="28" />
+        <Setter Property="Height" Value="28" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Foreground" Value="{ThemeResource AppTextSecondaryBrush}" />
+    </Style>
+
     <Style x:Key="SettingsGroupTitleStyle" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="{StaticResource AppUiFontFamily}" />
         <Setter Property="FontSize" Value="{StaticResource AppTitleFontSize}" />

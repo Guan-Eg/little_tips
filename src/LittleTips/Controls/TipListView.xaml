@@ -15,6 +15,7 @@
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="2*" />
                 <ColumnDefinition Width="3*" />
+                <ColumnDefinition Width="86" />
             </Grid.ColumnDefinitions>
             <TextBlock
                 x:Name="NameHeader"
@@ -31,6 +32,20 @@
                 FontFamily="{StaticResource AppUiFontFamily}"
                 FontSize="{StaticResource AppHeaderFontSize}"
                 Foreground="{ThemeResource AppTextSecondaryBrush}" />
+            <Button
+                x:Name="AddButton"
+                Grid.Column="2"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Center"
+                Style="{StaticResource ListHeaderActionButtonStyle}"
+                Click="OnAddClick"
+                ToolTipService.ToolTip="在当前场景新增条目"
+                AutomationProperties.Name="新增条目">
+                <StackPanel Orientation="Horizontal" Spacing="4">
+                    <FontIcon Glyph="&#xE710;" FontSize="12" />
+                    <TextBlock Text="新增" VerticalAlignment="Center" />
+                </StackPanel>
+            </Button>
         </Grid>
 
         <ListView
@@ -56,17 +71,18 @@
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="2*" />
                             <ColumnDefinition Width="3*" />
+                            <ColumnDefinition Width="86" />
                         </Grid.ColumnDefinitions>
 
                         <Grid.ContextFlyout>
                             <MenuFlyout>
-                                <MenuFlyoutItem Text="编辑" Click="OnEditItemClick" />
-                                <MenuFlyoutItem Text="删除" Click="OnDeleteItemClick" />
+                                <MenuFlyoutItem Text="编辑条目" Click="OnEditItemClick" />
+                                <MenuFlyoutItem Text="删除条目" Click="OnDeleteItemClick" />
                             </MenuFlyout>
                         </Grid.ContextFlyout>
 
                         <Border
-                            Grid.ColumnSpan="2"
+                            Grid.ColumnSpan="3"
                             CornerRadius="{StaticResource AppItemCornerRadius}"
                             Background="{ThemeResource AppAccentBrush}"
                             Opacity="{x:Bind IsCopyFlash, Mode=OneWay, Converter={StaticResource BoolToOpacityConverter}, ConverterParameter=0.18}" />
@@ -92,6 +108,28 @@
                             FontFamily="{StaticResource AppMonoFontFamily}"
                             FontSize="{StaticResource AppRowFontSize}"
                             Foreground="{ThemeResource AppTextSecondaryBrush}" />
+
+                        <StackPanel
+                            Grid.Column="2"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Center"
+                            Orientation="Horizontal"
+                            Spacing="4">
+                            <Button
+                                Style="{StaticResource RowActionButtonStyle}"
+                                Click="OnEditItemClick"
+                                ToolTipService.ToolTip="编辑条目（功能名称 / 快捷指令 / 备注）"
+                                AutomationProperties.Name="编辑条目">
+                                <FontIcon Glyph="&#xE70F;" FontSize="13" />
+                            </Button>
+                            <Button
+                                Style="{StaticResource RowActionButtonStyle}"
+                                Click="OnDeleteItemClick"
+                                ToolTipService.ToolTip="删除条目"
+                                AutomationProperties.Name="删除条目">
+                                <FontIcon Glyph="&#xE74D;" FontSize="13" />
+                            </Button>
+                        </StackPanel>
                     </Grid>
                 </DataTemplate>
             </ListView.ItemTemplate>

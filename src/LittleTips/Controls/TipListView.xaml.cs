@@ -79,6 +79,8 @@ public sealed partial class TipListView : UserControl
 
     private void OnAddRequested(object? sender, EventArgs e) => AddRequested?.Invoke(this, EventArgs.Empty);
 
+    private void OnAddClick(object sender, RoutedEventArgs e) => AddRequested?.Invoke(this, EventArgs.Empty);
+
     private void OnImportRequested(object? sender, EventArgs e) => ImportRequested?.Invoke(this, EventArgs.Empty);
 
     /// <summary>应用字号设置：表头与列表行同步缩放。</summary>
@@ -87,6 +89,7 @@ public sealed partial class TipListView : UserControl
         _rowFontSize = metrics.Row;
         NameHeader.FontSize = metrics.Header;
         CommandHeader.FontSize = metrics.Header;
+        AddButton.FontSize = metrics.Header;
 
         for (var i = 0; i < ItemsList.Items.Count; i++)
         {

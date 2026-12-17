@@ -11,21 +11,25 @@
         <TextBox
             x:Name="NameBox"
             Header="功能名称"
-            MaxLength="100" />
+            MaxLength="100"
+            PlaceholderText="例如：撤销最近一次提交（保留改动）" />
         <TextBox
             x:Name="CommandBox"
             Header="快捷指令"
             Height="120"
             MaxLength="4000"
             AcceptsReturn="True"
-            TextWrapping="Wrap" />
+            TextWrapping="Wrap"
+            IsSpellCheckEnabled="False"
+            PlaceholderText="例如：git reset --soft HEAD~1" />
         <TextBox
             x:Name="RemarkBox"
-            Header="备注（可选）"
+            Header="备注（可选，鼠标悬浮列表行时显示）"
             Height="80"
             MaxLength="1000"
             AcceptsReturn="True"
-            TextWrapping="Wrap" />
+            TextWrapping="Wrap"
+            PlaceholderText="例如：只回退提交记录，工作区改动保留在暂存区" />
         <TextBlock
             x:Name="ErrorText"
             TextWrapping="Wrap"
