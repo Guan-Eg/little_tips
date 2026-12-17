@@ -65,7 +65,8 @@ public sealed class SingleInstanceService : IDisposable
             {
                 try
                 {
-                    if (_activateEvent.WaitOne(500)) ActivationRequested?.Invoke();
+                    // 阻塞等待，不产生空闲轮询唤醒；Dispose 时通过 Set 事件唤醒退出
+                    if (_activateEvent.WaitOne()) ActivationRequested?.Invoke();
                 }
                 catch
                 {
@@ -88,6 +89,15 @@ public sealed class SingleInstanceService : IDisposable
         try
         {
             _activateEvent?.Set();
+        }
+        catch
+        {
+            // ignore
+        }
+
+        try
+        {
+            _listener?.Join(300);
         }
         catch
         {

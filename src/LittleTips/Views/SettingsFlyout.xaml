@@ -1,7 +1,8 @@
 <UserControl
     x:Class="LittleTips.Views.SettingsFlyout"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:LittleTips.ViewModels">
 
     <ScrollViewer Padding="16" VerticalScrollBarVisibility="Auto">
 
@@ -22,12 +23,12 @@
                 ItemsSource="{x:Bind ViewModel.BackdropOptions}"
                 DisplayMemberPath="Display"
                 SelectedItem="{x:Bind ViewModel.SelectedBackdrop, Mode=TwoWay}"
-                IsEnabled="{x:Bind ViewModel.IsBackdropEditable}" />
+                IsEnabled="{x:Bind ViewModel.IsBackdropSelectable, Mode=OneWay}" />
 
             <TextBlock
                 Style="{StaticResource SettingsHintStyle}"
-                Text="当前系统不支持该材质，已回退纯色"
-                Visibility="{x:Bind ViewModel.IsBackdropUnsupported, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+                Text="{x:Bind ViewModel.BackdropHint, Mode=OneWay}"
+                Visibility="{x:Bind ViewModel.HasBackdropHint, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
 
             <ComboBox
                 Header="列表字号"
@@ -40,26 +41,262 @@
                 Header="自定义文字颜色"
                 IsOn="{x:Bind ViewModel.UseCustomTextColor, Mode=TwoWay}" />
 
-            <ColorPicker
-                x:Name="TextColorPicker"
-                HorizontalAlignment="Left"
-                IsAlphaEnabled="False"
-                IsAlphaSliderVisible="False"
-                IsAlphaTextInputVisible="False"
-                IsMoreButtonVisible="False"
-                ColorChanged="OnTextColorChanged"
-                Visibility="{x:Bind ViewModel.UseCustomTextColor, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+            <Button
+                x:Name="ColorTriggerButton"
+                Style="{StaticResource PaletteTriggerButtonStyle}"
+                Visibility="{x:Bind ViewModel.UseCustomTextColor, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Border
+                        Width="18"
+                        Height="18"
+                        CornerRadius="9"
+                        BorderThickness="1"
+                        BorderBrush="{ThemeResource AppWindowBorderBrush}"
+                        Background="{x:Bind ViewModel.PickerBrush, Mode=OneWay}" />
+                    <TextBlock
+                        VerticalAlignment="Center"
+                        Text="{x:Bind ViewModel.TextColorHex, Mode=OneWay}" />
+                    <FontIcon
+                        Glyph="&#xE70D;"
+                        FontSize="10"
+                        VerticalAlignment="Center"
+                        Foreground="{ThemeResource AppTextSecondaryBrush}" />
+                </StackPanel>
 
-            <TextBlock
-                Style="{StaticResource SettingsHintStyle}"
-                Text="关闭自定义颜色时自动跟随浅色 / 深色主题" />
+                <Button.Flyout>
+                    <Flyout x:Name="ColorFlyout" Placement="BottomEdgeAlignedLeft">
+                        <ScrollViewer
+                            MaxHeight="380"
+                            HorizontalScrollMode="Disabled"
+                            VerticalScrollBarVisibility="Auto">
+                        <StackPanel Width="292" Spacing="10" Margin="0,0,4,0">
+                            <StackPanel.Resources>
+                                <!-- 取色浮层里的说明文字保持中性主题色，只有预览区显示自定义颜色 -->
+                                <SolidColorBrush x:Key="AppTextPrimaryBrush" Color="{ThemeResource AppTextPrimaryColor}" />
+                                <SolidColorBrush x:Key="AppTextSecondaryBrush" Color="{ThemeResource AppTextSecondaryColor}" />
+                            </StackPanel.Resources>
+
+                            <Grid>
+                                <TextBlock
+                                    Text="文字颜色"
+                                    FontSize="14"
+                                    FontWeight="SemiBold"
+                                    Foreground="{ThemeResource AppTextPrimaryBrush}" />
+                                <TextBlock
+                                    HorizontalAlignment="Right"
+                                    VerticalAlignment="Center"
+                                    FontSize="12"
+                                    Text="{x:Bind ViewModel.ColorContrastText, Mode=OneWay}"
+                                    Foreground="{x:Bind ViewModel.ColorContrastBrush, Mode=OneWay}" />
+                            </Grid>
+
+                            <Border
+                                Padding="10,8"
+                                CornerRadius="{StaticResource AppItemCornerRadius}"
+                                Background="{ThemeResource AppCardBackgroundBrush}"
+                                BorderBrush="{ThemeResource AppWindowBorderBrush}"
+                                BorderThickness="1">
+                                <StackPanel Spacing="2">
+                                    <TextBlock
+                                        Text="列出运行中容器"
+                                        FontSize="13"
+                                        FontWeight="SemiBold"
+                                        Foreground="{x:Bind ViewModel.PreviewPrimaryBrush, Mode=OneWay}" />
+                                    <TextBlock
+                                        Text="docker ps --format &quot;table {{.Names}}&quot;"
+                                        FontFamily="{StaticResource AppMonoFontFamily}"
+                                        FontSize="12"
+                                        MaxLines="1"
+                                        TextTrimming="CharacterEllipsis"
+                                        Foreground="{x:Bind ViewModel.PreviewSecondaryBrush, Mode=OneWay}" />
+                                </StackPanel>
+                            </Border>
+
+                            <TextBlock
+                                Text="预设颜色（按当前主题校验对比度）"
+                                Style="{StaticResource SettingsHintStyle}" />
+
+                            <ItemsControl ItemsSource="{x:Bind ViewModel.PaletteSwatches, Mode=OneWay}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <VariableSizedWrapGrid
+                                            Orientation="Horizontal"
+                                            MaximumRowsOrColumns="4"
+                                            ItemWidth="68"
+                                            ItemHeight="54" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:ColorSwatch">
+                                        <Button
+                                            Style="{StaticResource SwatchButtonStyle}"
+                                            Tag="{x:Bind Hex}"
+                                            Click="OnSwatchClick"
+                                            ToolTipService.ToolTip="{x:Bind Display}"
+                                            AutomationProperties.Name="{x:Bind Display}">
+                                            <Grid>
+                                                <StackPanel HorizontalAlignment="Center" Spacing="3">
+                                                    <Border
+                                                        Width="26"
+                                                        Height="26"
+                                                        CornerRadius="13"
+                                                        Background="{x:Bind Brush}">
+                                                        <TextBlock
+                                                            Text="A"
+                                                            FontSize="12"
+                                                            FontWeight="SemiBold"
+                                                            HorizontalAlignment="Center"
+                                                            VerticalAlignment="Center"
+                                                            Foreground="{x:Bind OnBrush}" />
+                                                    </Border>
+                                                    <TextBlock
+                                                        Text="{x:Bind Name}"
+                                                        FontSize="11"
+                                                        HorizontalAlignment="Center"
+                                                        Foreground="{ThemeResource AppTextSecondaryBrush}" />
+                                                </StackPanel>
+                                                <FontIcon
+                                                    Glyph="&#xE73E;"
+                                                    FontSize="10"
+                                                    HorizontalAlignment="Right"
+                                                    VerticalAlignment="Top"
+                                                    Foreground="{ThemeResource AppAccentBrush}"
+                                                    Visibility="{x:Bind SelectedMarkVisibility}" />
+                                            </Grid>
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <Border Height="1" Background="{ThemeResource AppWindowBorderBrush}" />
+
+                            <Expander
+                                x:Name="CustomColorExpander"
+                                Header="自定义颜色"
+                                HorizontalAlignment="Stretch"
+                                IsExpanded="False">
+                                <StackPanel Margin="0,4,0,0" Spacing="4">
+                                    <Grid ColumnSpacing="8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBox
+                                            x:Name="HexBox"
+                                            Header="十六进制（#RRGGBB）"
+                                            MaxLength="7"
+                                            PlaceholderText="#1F4E8C"
+                                            FontFamily="{StaticResource AppMonoFontFamily}"
+                                            Text="{x:Bind ViewModel.HexInput, Mode=OneWay}" />
+                                        <Button
+                                            Grid.Column="1"
+                                            Content="应用"
+                                            VerticalAlignment="Bottom"
+                                            Click="OnApplyHexClick" />
+                                    </Grid>
+                                    <TextBlock
+                                        FontSize="12"
+                                        TextWrapping="Wrap"
+                                        Foreground="{ThemeResource AppErrorBrush}"
+                                        Text="{x:Bind ViewModel.ColorInputError, Mode=OneWay}"
+                                        Visibility="{x:Bind ViewModel.HasColorInputError, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+                                    <Grid ColumnSpacing="8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="44" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock
+                                            Text="色相"
+                                            VerticalAlignment="Center"
+                                            FontSize="12"
+                                            Foreground="{ThemeResource AppTextSecondaryBrush}" />
+                                        <Slider
+                                            Grid.Column="1"
+                                            Minimum="0"
+                                            Maximum="360"
+                                            StepFrequency="1"
+                                            Value="{x:Bind ViewModel.Hue, Mode=TwoWay}" />
+                                    </Grid>
+                                    <Grid ColumnSpacing="8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="44" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock
+                                            Text="饱和"
+                                            VerticalAlignment="Center"
+                                            FontSize="12"
+                                            Foreground="{ThemeResource AppTextSecondaryBrush}" />
+                                        <Slider
+                                            Grid.Column="1"
+                                            Minimum="0"
+                                            Maximum="100"
+                                            StepFrequency="1"
+                                            Value="{x:Bind ViewModel.Saturation, Mode=TwoWay}" />
+                                    </Grid>
+                                    <Grid ColumnSpacing="8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="44" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock
+                                            Text="明度"
+                                            VerticalAlignment="Center"
+                                            FontSize="12"
+                                            Foreground="{ThemeResource AppTextSecondaryBrush}" />
+                                        <Slider
+                                            Grid.Column="1"
+                                            Minimum="15"
+                                            Maximum="90"
+                                            StepFrequency="1"
+                                            Value="{x:Bind ViewModel.Lightness, Mode=TwoWay}" />
+                                    </Grid>
+                                </StackPanel>
+                            </Expander>
+
+                            <Button
+                                Content="恢复跟随主题"
+                                HorizontalAlignment="Left"
+                                Click="OnResetTextColorClick" />
+
+                            <TextBlock
+                                Style="{StaticResource SettingsHintStyle}"
+                                Text="对比度按当前主题纯色底估算；设置背景图后实际效果可能有差异。" />
+
+                        </StackPanel>
+                        </ScrollViewer>
+                    </Flyout>
+                </Button.Flyout>
+            </Button>
+
+            <Grid ColumnSpacing="8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock
+                    Text="整体不透明度"
+                    FontSize="14"
+                    Foreground="{ThemeResource AppTextPrimaryBrush}" />
+                <TextBlock
+                    Grid.Column="1"
+                    FontSize="13"
+                    Foreground="{ThemeResource AppTextSecondaryBrush}"
+                    Text="{x:Bind ViewModel.ContentOpacityPercent, Mode=OneWay}" />
+            </Grid>
 
             <Slider
-                Header="整体不透明度"
+                Margin="0,-6,0,0"
                 Minimum="0.3"
                 Maximum="1.0"
                 StepFrequency="0.05"
                 Value="{x:Bind ViewModel.ContentOpacity, Mode=TwoWay}" />
+
+            <TextBlock
+                Style="{StaticResource SettingsHintStyle}"
+                Foreground="{ThemeResource AppWarningBrush}"
+                Text="{x:Bind ViewModel.LowOpacityHint, Mode=OneWay}"
+                Visibility="{x:Bind ViewModel.ShowLowOpacityHint, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
 
             <StackPanel Orientation="Horizontal" Spacing="8">
                 <Button Content="选择背景图" Click="OnChooseBackgroundClick" />
@@ -76,7 +313,8 @@
             <TextBlock
                 Style="{StaticResource SettingsHintStyle}"
                 Foreground="{ThemeResource SystemFillColorCriticalBrush}"
-                Text="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}" />
+                Text="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
+                Visibility="{x:Bind ViewModel.HasErrorMessage, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
 
             <TextBlock
                 Margin="0,8,0,0"
@@ -115,10 +353,12 @@
                     Header="快捷键"
                     Width="210"
                     IsReadOnly="True"
+                    IsEnabled="{x:Bind ViewModel.HotkeyEnabled, Mode=OneWay}"
                     Text="{x:Bind ViewModel.HotkeyDisplay, Mode=OneWay}" />
                 <Button
                     Content="录制"
                     VerticalAlignment="Bottom"
+                    IsEnabled="{x:Bind ViewModel.HotkeyEnabled, Mode=OneWay}"
                     Click="OnRecordHotkeyClick" />
             </StackPanel>
 
@@ -163,7 +403,7 @@
 
             <TextBlock
                 Style="{StaticResource SettingsHintStyle}"
-                Text="{x:Bind ViewModel.Version}" />
+                Text="{x:Bind ViewModel.Version, Mode=OneWay}" />
 
         </StackPanel>
     </ScrollViewer>

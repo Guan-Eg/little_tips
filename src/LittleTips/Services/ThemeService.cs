@@ -28,17 +28,15 @@ public sealed class ThemeService
         if (Application.Current?.Resources is not ResourceDictionary resources) return;
 
         var useCustom = TryParseHex(hex, out var primary);
-        var secondary = useCustom ? Color.FromArgb(0xB8, primary.R, primary.G, primary.B) : default;
         var visited = new HashSet<ResourceDictionary>();
-        ApplyWalk(resources, visited, useCustom, primary, secondary);
+        ApplyWalk(resources, visited, useCustom, primary);
     }
 
     private static void ApplyWalk(
         ResourceDictionary dictionary,
         HashSet<ResourceDictionary> visited,
         bool useCustom,
-        Color primary,
-        Color secondary)
+        Color primary)
     {
         if (!visited.Add(dictionary)) return;
 
@@ -48,6 +46,7 @@ public sealed class ThemeService
             {
                 if (pair.Value is not ResourceDictionary themeDictionary) continue;
                 var dark = string.Equals(pair.Key?.ToString(), "Dark", StringComparison.OrdinalIgnoreCase);
+                var background = dark ? Color.FromArgb(255, 32, 32, 32) : Color.FromArgb(255, 243, 243, 243);
 
                 if (themeDictionary.TryGetValue("AppTextPrimaryBrush", out var p) && p is SolidColorBrush primaryBrush)
                 {
@@ -58,8 +57,9 @@ public sealed class ThemeService
 
                 if (themeDictionary.TryGetValue("AppTextSecondaryBrush", out var s) && s is SolidColorBrush secondaryBrush)
                 {
+                    // 次文字由「带透明度」改为与主题底色实色混合：在透明/Mica 背景上不再发虚
                     secondaryBrush.Color = useCustom
-                        ? secondary
+                        ? Mix(primary, background, 0.30)
                         : dark ? Color.FromArgb(255, 168, 168, 168) : Color.FromArgb(255, 107, 107, 107);
                 }
             }
@@ -67,8 +67,17 @@ public sealed class ThemeService
 
         foreach (var merged in dictionary.MergedDictionaries)
         {
-            if (merged is not null) ApplyWalk(merged, visited, useCustom, primary, secondary);
+            if (merged is not null) ApplyWalk(merged, visited, useCustom, primary);
         }
+    }
+
+    private static Color Mix(Color foreground, Color background, double backgroundWeight)
+    {
+        var w = Math.Clamp(backgroundWeight, 0, 1);
+        return Color.FromArgb(255,
+            (byte)Math.Round(foreground.R * (1 - w) + background.R * w),
+            (byte)Math.Round(foreground.G * (1 - w) + background.G * w),
+            (byte)Math.Round(foreground.B * (1 - w) + background.B * w));
     }
 
     private static bool TryParseHex(string? hex, out Color color)

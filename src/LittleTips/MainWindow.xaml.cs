@@ -35,6 +35,9 @@ public sealed partial class MainWindow : Window
     private SettingsWindow? _settingsWindow;
     private string? _loadedBackgroundPath;
     private ThemeMode? _appliedTheme;
+    private FontScale? _appliedFontScale;
+    private string? _appliedTextColor;
+    private bool _appliedTextColorSet;
     private BackdropKind? _appliedBackdrop;
     private bool _appliedHasImage;
     private bool _appliedTransparent;
@@ -60,7 +63,7 @@ public sealed partial class MainWindow : Window
         ViewModel = new MainViewModel(scenarios, settings, clipboard, DispatcherQueue);
         SettingsViewModel = new SettingsViewModel(paths, settings, _backdropService, logger, autoStart);
         SettingsViewModel.ImportRequested += async (_, kind) => await StartImportAsync(kind);
-        SettingsViewModel.RestoreBuiltInRequested += (_, _) => ViewModel.RestoreBuiltIn();
+        SettingsViewModel.RestoreBuiltInRequested += OnRestoreBuiltInRequested;
 
         InitializeComponent();
 
@@ -87,7 +90,7 @@ public sealed partial class MainWindow : Window
         _tipListView.AddRequested += OnAddItemRequested;
         _tipListView.EditRequested += OnEditItemRequested;
         _tipListView.DeleteRequested += OnDeleteItemRequested;
-        _tipListView.ImportRequested += async (_, _) => await StartImportAsync("excel");
+        _tipListView.ImportRequested += async (_, _) => await StartImportAsync("all");
         TipListHost.Children.Add(_tipListView);
 
         ViewModel.PropertyChanged += OnViewModelPropertyChanged;
@@ -168,7 +171,6 @@ public sealed partial class MainWindow : Window
         UpdateBackground(imagePath, hasImage);
 
         // 整体不透明度只作用于背景组（底色 / 背景图 / 遮罩），内容层保持不透明，保证文字始终清晰可读
-        // 整体不透明度只作用于背景组（底色 / 背景图 / 遮罩），内容层保持不透明，保证文字始终清晰可读
         MaskLayer.Opacity = AppearanceSettings.DefaultMaskOpacity;
         BackgroundLayer.Opacity = appearance.ContentOpacity;
 
@@ -183,14 +185,24 @@ public sealed partial class MainWindow : Window
         UpdateWindowBorder();
         UpdateTitleBarColors();
 
-        // 字号与文字颜色
-        var metrics = AppearanceMetrics.For(appearance.FontScale);
-        AppTitleText.FontSize = metrics.Title;
-        StatusText.FontSize = metrics.Status;
-        ToastText.FontSize = metrics.Row;
-        ViewModel.ApplyFontScale();
-        _tipListView?.ApplyFontScale(metrics);
-        _themeService.ApplyTextColor(appearance.TextColor);
+        // 字号与文字颜色：仅在对应设置真正变化时重算，避免拖动滑杆/改其他设置时重复遍历资源与容器
+        if (_appliedFontScale != appearance.FontScale)
+        {
+            var metrics = AppearanceMetrics.For(appearance.FontScale);
+            AppTitleText.FontSize = metrics.Title;
+            StatusText.FontSize = metrics.Status;
+            ToastText.FontSize = metrics.Row;
+            ViewModel.ApplyFontScale();
+            _tipListView?.ApplyFontScale(metrics);
+            _appliedFontScale = appearance.FontScale;
+        }
+
+        if (!_appliedTextColorSet || !string.Equals(_appliedTextColor, appearance.TextColor, StringComparison.OrdinalIgnoreCase))
+        {
+            _themeService.ApplyTextColor(appearance.TextColor);
+            _appliedTextColor = appearance.TextColor;
+            _appliedTextColorSet = true;
+        }
     }
 
     private void ApplyHotkey()
@@ -402,7 +414,7 @@ public sealed partial class MainWindow : Window
 
         args.Cancel = true;
         HideWindow();
-        _tray.NotifyMinimizedToTray();
+        _tray.NotifyMinimizedToTray(_settings.Current.Hotkey.Enabled ? SettingsViewModel.HotkeyDisplay : null);
     }
 
     /// <summary>托盘菜单「退出」：放行窗口关闭，清理后结束进程。</summary>
@@ -411,6 +423,32 @@ public sealed partial class MainWindow : Window
         _logger.Info("Tray", "托盘菜单请求退出");
         App.IsExiting = true;
         Close();
+    }
+
+    private async void OnRestoreBuiltInRequested(object? sender, EventArgs e)
+    {
+        try
+        {
+            if (!_appWindow.IsVisible) ShowWindow();
+            Activate();
+            await Task.Yield();
+
+            var dialog = new ContentDialog
+            {
+                XamlRoot = Content.XamlRoot,
+                Title = "恢复内置场景",
+                Content = "将找回被删除的内置场景，并补齐内置场景中缺失的示例条目；你自行新增的场景和条目不受影响。",
+                PrimaryButtonText = "恢复",
+                CloseButtonText = "取消",
+                DefaultButton = ContentDialogButton.Close
+            };
+
+            if (await dialog.ShowAsync() == ContentDialogResult.Primary) ViewModel.RestoreBuiltIn();
+        }
+        catch (Exception ex)
+        {
+            _logger.Error("UI", "恢复内置场景对话框异常", ex);
+        }
     }
 
     private async void OnCreateScenarioRequested(object? sender, EventArgs e)
@@ -510,6 +548,7 @@ public sealed partial class MainWindow : Window
                 picker.FileTypeFilter.Add(".xlsx");
                 picker.FileTypeFilter.Add(".xls");
                 picker.FileTypeFilter.Add(".csv");
+                if (string.Equals(kind, "all", StringComparison.OrdinalIgnoreCase)) picker.FileTypeFilter.Add(".json");
             }
 
             var file = await picker.PickSingleFileAsync();
@@ -529,7 +568,8 @@ public sealed partial class MainWindow : Window
         ImportPreview preview;
         try
         {
-            preview = _import.Parse(path);
+            // 大文件解析放到线程池，避免解析 Excel/CSV 时卡住界面
+            preview = await Task.Run(() => _import.Parse(path));
         }
         catch (ImportException ex)
         {

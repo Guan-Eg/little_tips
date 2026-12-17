@@ -53,13 +53,16 @@ public sealed class TrayService : IDisposable
         _logger.Info("Tray", "托盘图标已创建");
     }
 
-    /// <summary>首次隐藏到托盘时提示一次。</summary>
-    public void NotifyMinimizedToTray()
+    /// <summary>首次隐藏到托盘时提示一次（附带当前快捷键说明）。</summary>
+    public void NotifyMinimizedToTray(string? hotkeyDisplay = null)
     {
         if (_minimizedTipShown) return;
 
         _minimizedTipShown = true;
-        _icon.ShowNotification("快捷提示", "程序仍在后台运行，可通过托盘图标唤出");
+        var via = string.IsNullOrWhiteSpace(hotkeyDisplay)
+            ? "托盘图标"
+            : $"托盘图标或 {hotkeyDisplay}";
+        _icon.ShowNotification("快捷提示", $"程序仍在后台运行，可通过{via}唤出");
     }
 
     public void Dispose()

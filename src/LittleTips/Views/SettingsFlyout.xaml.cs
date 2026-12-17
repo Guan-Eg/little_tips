@@ -1,4 +1,3 @@
-using System.ComponentModel;
 using System.Diagnostics;
 using LittleTips.ViewModels;
 using Microsoft.UI.Xaml;
@@ -12,35 +11,31 @@ namespace LittleTips.Views;
 public sealed partial class SettingsFlyout : UserControl
 {
     private readonly Window _owner;
-    private bool _syncingColor;
 
     public SettingsFlyout(Window owner, SettingsViewModel viewModel)
     {
         _owner = owner;
         ViewModel = viewModel;
         InitializeComponent();
-
-        TextColorPicker.Color = ViewModel.PickerColor;
-        ViewModel.PropertyChanged += OnViewModelPropertyChanged;
-        Unloaded += (_, _) => ViewModel.PropertyChanged -= OnViewModelPropertyChanged;
     }
 
     public SettingsViewModel ViewModel { get; }
 
-    private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    private void OnSwatchClick(object sender, RoutedEventArgs e)
     {
-        if (e.PropertyName is not (nameof(SettingsViewModel.UseCustomTextColor) or nameof(SettingsViewModel.PickerColor)))
-            return;
-
-        _syncingColor = true;
-        TextColorPicker.Color = ViewModel.PickerColor;
-        _syncingColor = false;
+        if ((sender as FrameworkElement)?.Tag is string hex) ViewModel.SetCustomTextColorHex(hex);
     }
 
-    private void OnTextColorChanged(ColorPicker sender, ColorChangedEventArgs args)
+    private void OnApplyHexClick(object sender, RoutedEventArgs e)
     {
-        if (_syncingColor || !ViewModel.UseCustomTextColor) return;
-        ViewModel.SetCustomTextColor(args.NewColor);
+        ViewModel.ApplyHexInput(HexBox.Text);
+        HexBox.Text = ViewModel.HexInput;
+    }
+
+    private void OnResetTextColorClick(object sender, RoutedEventArgs e)
+    {
+        ViewModel.UseCustomTextColor = false;
+        ColorFlyout.Hide();
     }
 
     private async void OnChooseBackgroundClick(object sender, RoutedEventArgs e)

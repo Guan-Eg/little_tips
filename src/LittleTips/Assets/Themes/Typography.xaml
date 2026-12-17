@@ -19,5 +19,6 @@
 
     <CornerRadius x:Key="AppCardCornerRadius">8</CornerRadius>
     <CornerRadius x:Key="AppItemCornerRadius">6</CornerRadius>
+    <CornerRadius x:Key="AppControlCornerRadius">4</CornerRadius>
 
 </ResourceDictionary>

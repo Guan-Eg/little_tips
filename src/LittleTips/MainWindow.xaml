@@ -78,7 +78,7 @@
 
                 <Grid x:Name="TipListHost" Grid.Row="2" />
 
-                <Grid Grid.Row="3" Height="{StaticResource AppStatusBarHeight}" Padding="20,0">
+                <Grid Grid.Row="3" Height="{StaticResource AppStatusBarHeight}" Padding="16,0">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
@@ -175,6 +175,7 @@
                 <TextBlock
                     x:Name="ToastText"
                     Grid.Column="1"
+                    AutomationProperties.LiveSetting="Assertive"
                     VerticalAlignment="Center"
                     FontFamily="{StaticResource AppUiFontFamily}"
                     FontSize="{StaticResource AppRowFontSize}"

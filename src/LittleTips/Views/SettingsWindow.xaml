@@ -4,6 +4,12 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     Title="设置">
 
-    <Grid x:Name="RootGrid" Background="{ThemeResource AppWindowBackgroundBrush}" />
+    <Grid x:Name="RootGrid" Background="{ThemeResource AppWindowBackgroundBrush}">
+        <Grid.Resources>
+            <!-- 设置窗口文字保持中性主题色：自定义文字颜色只作用于主界面，不污染设置面板 -->
+            <SolidColorBrush x:Key="AppTextPrimaryBrush" Color="{ThemeResource AppTextPrimaryColor}" />
+            <SolidColorBrush x:Key="AppTextSecondaryBrush" Color="{ThemeResource AppTextSecondaryColor}" />
+        </Grid.Resources>
+    </Grid>
 
 </Window>

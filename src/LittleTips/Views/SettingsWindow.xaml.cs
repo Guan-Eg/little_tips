@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using LittleTips.Models;
 using LittleTips.Services;
 using LittleTips.ViewModels;
@@ -17,6 +18,7 @@ public sealed partial class SettingsWindow : Window
 
     private readonly ISettingsService _settings;
     private readonly ThemeService _themeService = new();
+    private ThemeMode? _appliedTheme;
 
     public SettingsWindow(ISettingsService settings, SettingsViewModel viewModel)
     {
@@ -36,7 +38,12 @@ public sealed partial class SettingsWindow : Window
             presenter.IsAlwaysOnTop = false;
         }
 
-        appWindow.Resize(new SizeInt32(WindowWidth, WindowHeight));
+        // AppWindow.Resize 使用物理像素：按窗口 DPI 换算，保证高缩放下仍是 460×700 DIP 的设计尺寸
+        var dpi = GetDpiForWindow(hwnd);
+        var scale = dpi == 0 ? 1.0 : dpi / 96.0;
+        appWindow.Resize(new SizeInt32(
+            (int)Math.Round(WindowWidth * scale),
+            (int)Math.Round(WindowHeight * scale)));
 
         _settings.Changed += OnSettingsChanged;
         Closed += (_, _) => _settings.Changed -= OnSettingsChanged;
@@ -46,7 +53,17 @@ public sealed partial class SettingsWindow : Window
 
     public SettingsViewModel ViewModel { get; }
 
-    private void ApplyTheme() => _themeService.Apply(RootGrid, _settings.Current.Appearance.ThemeMode);
+    [DllImport("user32.dll")]
+    private static extern uint GetDpiForWindow(IntPtr hwnd);
+
+    private void ApplyTheme()
+    {
+        var mode = _settings.Current.Appearance.ThemeMode;
+        if (_appliedTheme == mode) return;
+
+        _themeService.Apply(RootGrid, mode);
+        _appliedTheme = mode;
+    }
 
     private void OnSettingsChanged(object? sender, AppSettings settings) => ApplyTheme();
 }

@@ -18,7 +18,7 @@
     <Style x:Key="TitleBarIconButtonStyle" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderThickness" Value="0" />
-        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="CornerRadius" Value="{StaticResource AppControlCornerRadius}" />
         <Setter Property="Width" Value="36" />
         <Setter Property="Height" Value="32" />
         <Setter Property="Padding" Value="0" />
@@ -29,7 +29,7 @@
     <Style x:Key="TitleBarPinButtonStyle" TargetType="ToggleButton" BasedOn="{StaticResource DefaultToggleButtonStyle}">
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderThickness" Value="0" />
-        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="CornerRadius" Value="{StaticResource AppControlCornerRadius}" />
         <Setter Property="Width" Value="36" />
         <Setter Property="Height" Value="32" />
         <Setter Property="Padding" Value="0" />
@@ -53,7 +53,7 @@
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="Padding" Value="8,4" />
-        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="CornerRadius" Value="{StaticResource AppControlCornerRadius}" />
         <Setter Property="FontFamily" Value="{StaticResource AppUiFontFamily}" />
         <Setter Property="FontSize" Value="{StaticResource AppHeaderFontSize}" />
         <Setter Property="Foreground" Value="{ThemeResource AppAccentBrush}" />
@@ -63,12 +63,37 @@
     <Style x:Key="RowActionButtonStyle" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderThickness" Value="0" />
-        <Setter Property="Width" Value="28" />
-        <Setter Property="Height" Value="28" />
+        <Setter Property="Width" Value="32" />
+        <Setter Property="Height" Value="32" />
         <Setter Property="Padding" Value="0" />
-        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="CornerRadius" Value="{StaticResource AppControlCornerRadius}" />
         <Setter Property="VerticalAlignment" Value="Center" />
         <Setter Property="Foreground" Value="{ThemeResource AppTextSecondaryBrush}" />
+    </Style>
+
+    <!-- 文字颜色触发器（色块 + Hex + 下拉箭头） -->
+    <Style x:Key="PaletteTriggerButtonStyle" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
+        <Setter Property="Background" Value="{ThemeResource AppCardBackgroundBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="BorderBrush" Value="{ThemeResource AppWindowBorderBrush}" />
+        <Setter Property="CornerRadius" Value="{StaticResource AppControlCornerRadius}" />
+        <Setter Property="Padding" Value="10,6" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="Foreground" Value="{ThemeResource AppTextPrimaryBrush}" />
+        <Setter Property="FontFamily" Value="{StaticResource AppMonoFontFamily}" />
+        <Setter Property="FontSize" Value="13" />
+    </Style>
+
+    <!-- 预设色块按钮 -->
+    <Style x:Key="SwatchButtonStyle" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="CornerRadius" Value="{StaticResource AppItemCornerRadius}" />
+        <Setter Property="Width" Value="64" />
+        <Setter Property="Height" Value="52" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
 
     <Style x:Key="SettingsGroupTitleStyle" TargetType="TextBlock">

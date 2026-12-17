@@ -11,7 +11,7 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <Grid Grid.Row="0" Padding="20,0" ColumnSpacing="12">
+        <Grid Grid.Row="0" Padding="16,0" ColumnSpacing="12">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="2*" />
                 <ColumnDefinition Width="3*" />
@@ -63,10 +63,11 @@
                 <DataTemplate x:DataType="models:TipItem">
                     <Grid
                         Height="{StaticResource AppRowHeight}"
-                        Padding="20,0"
+                        Padding="16,0"
                         ColumnSpacing="12"
                         ToolTipService.ToolTip="{x:Bind RemarkOrCommand, Mode=OneWay}"
-                        ToolTipService.Placement="Right">
+                        ToolTipService.Placement="Right"
+                        AutomationProperties.HelpText="单击复制快捷指令">
 
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="2*" />
@@ -83,6 +84,7 @@
 
                         <Border
                             Grid.ColumnSpan="3"
+                            Margin="8,2"
                             CornerRadius="{StaticResource AppItemCornerRadius}"
                             Background="{ThemeResource AppAccentBrush}"
                             Opacity="{x:Bind IsCopyFlash, Mode=OneWay, Converter={StaticResource BoolToOpacityConverter}, ConverterParameter=0.18}" />
@@ -120,14 +122,14 @@
                                 Click="OnEditItemClick"
                                 ToolTipService.ToolTip="编辑条目（功能名称 / 快捷指令 / 备注）"
                                 AutomationProperties.Name="编辑条目">
-                                <FontIcon Glyph="&#xE70F;" FontSize="13" />
+                                <FontIcon Glyph="&#xE70F;" FontSize="14" />
                             </Button>
                             <Button
                                 Style="{StaticResource RowActionButtonStyle}"
                                 Click="OnDeleteItemClick"
                                 ToolTipService.ToolTip="删除条目"
                                 AutomationProperties.Name="删除条目">
-                                <FontIcon Glyph="&#xE74D;" FontSize="13" />
+                                <FontIcon Glyph="&#xE74D;" FontSize="14" />
                             </Button>
                         </StackPanel>
                     </Grid>
